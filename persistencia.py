@@ -52,7 +52,7 @@ def mostrar_linea(numero_linea: int):
 
     return f"Error: El JSON solo tiene {len(datos)} elementos."
 
-def obtener_elemento(numero_linea: int):
+def obtener_linea(numero_linea: int):
     archivo = Path(__file__).resolve().parent / "registro.json"
 
     with open(archivo, "r", encoding="utf-8") as f:
