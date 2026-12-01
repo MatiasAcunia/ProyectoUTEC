@@ -12,15 +12,34 @@ Registro de la evolución técnica y organizativa. Añadan hechos y enlaces a ev
 ## Registro de organización inicial
 
 ### 2026-12-01
+Copilot IA- Se utilizo el LLM para poder organizar eficientemente el repositorio.
 
 - Actividad: Se organizó el directorio del repositorio con los archivos del starter v0.3.0 recibido, preservando sus documentos y materiales de ejemplo.
 - Decisión de alcance: El starter adjunto se tomó como fuente de verdad para esta estructura inicial.
 - Implementación del sistema o configuración de servicios: No realizada en esta actividad.
-- Participantes: Sin atribución registrada.
-- Horas trabajadas: No registradas.
+- Participantes: Todos.
+- Horas trabajadas: 2
 - Comunicación por Discord: Sin registro disponible.
 - Evidencia: estructura inicial de archivos del repositorio.
 - Próximo paso: el equipo completará las entradas diarias conforme avance el trabajo.
+
+Pensamientos:
+texto->python->flujon8n->gemini->python->json(persistencia)
+
+input
+
+todo en Docker - 
+
+
+main.py - bucle while, input y consultas
+persistencia.py -clase json: primitivas abrir, cerrar, escribir
+flujo.py - conectar a n8n clase de primitivas de: abrir conexión, cerrar conexión, mandar request y devolver resultado
+
+n8n flujo-
+webhook->consulta con knowledge a agente -> llm -> devolver 
+
+n8n local en Docker - nodo webhook al inicio de flujo y respuesta
+api - variables de entorno local
 
 ## Diario de trabajo: 1–18 de diciembre de 2026
 
