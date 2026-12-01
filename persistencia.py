@@ -2,6 +2,13 @@
 import json
 from pathlib import pathlib
 
+def aplanar_json(entrada):
+
+    if isinstance(entrada, str):
+        entrada = json.loads(entrada)
+
+    return json.dumps(entrada, ensure_ascii=False, separators=(",", ":"))
+
 def cargar_respuesta(respuesta):
     archivo = Path(__file__).resolve().parent / "registro.json"
     datos = {
