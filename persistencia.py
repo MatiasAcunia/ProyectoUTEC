@@ -36,35 +36,34 @@ def obtener_respuestas():
 
     return datos
 
-def mostrar_linea(numero_linea):
+def mostrar_linea(numero_linea: int):
     archivo = Path(__file__).resolve().parent / "registro.json"
-    
+
     with open(archivo, "r", encoding="utf-8") as f:
         datos = json.load(f)
-    
+
+    if not isinstance(datos, list):
+        return "Error: El JSON no contiene una lista."
+
     indice = numero_linea - 1
-    
+
     if 0 <= indice < len(datos):
-        return datos[indice]
-    else:
-        return f"Error: El JSON solo tiene {len(datos)} elementos."
+        print(datos[indice])
 
-    registro_4 = obtener_linea(4)
-    print(registro_4)
+    return f"Error: El JSON solo tiene {len(datos)} elementos."
 
-def obtner_linea(numero_linea):
+def obtener_elemento(numero_linea: int):
     archivo = Path(__file__).resolve().parent / "registro.json"
-    
+
     with open(archivo, "r", encoding="utf-8") as f:
         datos = json.load(f)
-    
+
+    if not isinstance(datos, list):
+        return "Error: El JSON no contiene una lista."
+
     indice = numero_linea - 1
-    
+
     if 0 <= indice < len(datos):
         return datos[indice]
-    else:
-        return f"Error: El JSON solo tiene {len(datos)} elementos."
 
-    registro_4 = obtener_linea(4)
-    return registro_4
-
+    return f"Error: El JSON solo tiene {len(datos)} elementos."
