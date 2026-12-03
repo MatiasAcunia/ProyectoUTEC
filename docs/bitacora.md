@@ -86,6 +86,67 @@ Completen una entrada por día. La organización inicial del directorio ya está
 - Uso de IA/ayuda externa y verificación:
 - Próximos pasos:
 
+
+## 2026-12-02 — Desarrollo inicial del workflow n8n
+
+**Responsable:** Integrante 3 — Workflow n8n
+**Tiempo dedicado:** 3 horas y 15 minutos.
+
+### Actividades realizadas
+
+Se inició la construcción del workflow de automatización en n8n para el sistema inteligente de gestión de consultas del Centro Horizonte.
+
+Se configuró un nodo Webhook para recibir solicitudes HTTP mediante el método POST, utilizando la ruta `consultas`.
+
+Se realizaron pruebas de integración desde PowerShell enviando solicitudes JSON con los campos `id` y `question`. Se verificó la recepción correcta de los datos y la devolución de una respuesta HTTP con código 200 mediante el nodo Responder a Webhook.
+
+Posteriormente, se incorporó el nodo de lectura de archivos desde disco para acceder a la base de conocimiento institucional ubicada en `/files/knowledge/knowledge_base.md`.
+
+Se agregó el nodo Extraer del archivo para obtener el contenido del documento en formato de texto. Se comprobó que el contenido se extrajera correctamente, conservando los caracteres especiales, las tildes y las cinco fuentes institucionales.
+
+Finalmente, se incorporó y configuró el nodo Editar campos para preparar los datos que posteriormente recibirá el modelo de IA. Se definieron dos campos:
+
+- `question`: recupera la pregunta original recibida por el Webhook.
+- `knowledge_base`: contiene el texto completo de la base de conocimiento.
+
+Se ejecutó una prueba del nodo y se verificó que ambos campos se generaran correctamente.
+
+### Decisiones técnicas
+
+- Utilizar un Webhook HTTP POST como punto de entrada de las consultas.
+- Mantener la base de conocimiento institucional como archivo Markdown externo al workflow.
+- Leer el archivo desde el contenedor de n8n y extraer su contenido a texto.
+- Preparar la pregunta y el contexto institucional en campos separados para facilitar su utilización posterior por Gemini.
+- Mantener la respuesta del Webhook como respuesta fija de prueba hasta implementar el procesamiento definitivo.
+
+### Problemas y verificaciones
+
+- Se presentó inicialmente un error porque el workflow no tenía configurado un nodo Responder a Webhook.
+- Se incorporó dicho nodo y se ajustó la configuración de respuesta.
+- Se comprobó la recepción de solicitudes desde PowerShell y la devolución de una respuesta HTTP satisfactoria.
+- Se verificó la lectura y extracción correcta de la base de conocimiento.
+- Se detectó inicialmente una aparente alteración de caracteres al visualizar el contenido; la salida posterior de extracción confirmó que el texto se encontraba correctamente interpretado.
+- Se verificó la recuperación de los campos `question` y `knowledge_base` mediante expresiones de n8n.
+
+### Estado al finalizar la jornada
+
+El workflow cuenta con los siguientes nodos conectados:
+
+1. Webhook.
+2. Lectura/escritura de archivos desde disco.
+3. Extraer del archivo.
+4. Editar campos.
+5. Responder a Webhook.
+
+La recepción de consultas, lectura de la base de conocimiento y preparación de los datos fueron verificadas.
+
+Queda pendiente incorporar Gemini, configurar las instrucciones de procesamiento, validar el formato de respuesta definido por el proyecto y realizar las pruebas funcionales correspondientes.
+
+### Uso de inteligencia artificial
+
+Se utilizó ChatGPT como apoyo para comprender las expresiones, resolver errores y diseñar las pruebas de integración. Las configuraciones y resultados fueron comprobados directamente en el entorno de ejecución.
+
+
 ### 2026-12-03
 
 - Fase del ciclo:

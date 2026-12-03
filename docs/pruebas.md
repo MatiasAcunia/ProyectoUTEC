@@ -47,3 +47,68 @@ Incluyan casos para respuestas `resolved`, derivaciones `needs_review`, fallos t
 | Limitación | Impacto | Riesgo/derivación | Próximo paso y responsable |
 |---|---|---|---|
 | | | | |
+
+
+### Pruebas realizadas — 02/12/2026
+
+#### T-02 — Recepción de consulta mediante Webhook
+
+**Objetivo:** verificar que n8n reciba correctamente una solicitud HTTP POST con los campos `id` y `question`.
+
+**Entrada de prueba:**
+
+- ID: `consulta_002`
+- Pregunta: ¿Necesito saber programar para inscribirme en Programación Inicial?
+
+**Resultado obtenido:**
+
+n8n recibió la solicitud correctamente y devolvió una respuesta JSON de confirmación con código HTTP 200.
+
+**Resultado:** APROBADA.
+
+#### T-03 — Lectura de la base de conocimiento
+
+**Objetivo:** verificar que el workflow pueda acceder al archivo institucional.
+
+**Archivo:** `/files/knowledge/knowledge_base.md`
+
+**Resultado obtenido:**
+
+El nodo de lectura encontró el archivo y reconoció su tipo MIME como texto/markdown.
+
+**Resultado:** APROBADA.
+
+#### T-04 — Extracción del contenido institucional
+
+**Objetivo:** verificar que el contenido del archivo pueda convertirse a texto.
+
+**Resultado obtenido:**
+
+El nodo Extraer del archivo produjo el campo `texto` con el contenido de la base de conocimiento, incluyendo las cinco fuentes institucionales:
+
+- institucion
+- cursos
+- inscripciones
+- calendario
+- certificaciones
+
+Se verificó la conservación de caracteres especiales y tildes.
+
+**Resultado:** APROBADA.
+
+#### T-05 — Preparación de datos para el procesamiento
+
+**Objetivo:** comprobar que el workflow pueda recuperar y preparar la pregunta original y el contexto institucional.
+
+**Campos generados:**
+
+- `question`
+- `knowledge_base`
+
+**Resultado obtenido:**
+
+El nodo Editar campos generó correctamente ambos valores en su salida JSON. La pregunta original y el contenido completo de la base de conocimiento estuvieron disponibles para los siguientes nodos.
+
+**Resultado:** APROBADA.
+
+**Pendiente:** probar el procesamiento con Gemini y validar la respuesta final contra el contrato de salida del proyecto.
