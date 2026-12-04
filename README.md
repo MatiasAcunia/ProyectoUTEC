@@ -19,6 +19,9 @@ La plataforma presenta el proyecto y sus tareas. La especificación define el in
 | `knowledge/knowledge_base.md` | Documentación sintética del Centro Horizonte |
 | `inbox/consulta_*.txt` | Doce consultas públicas de entrada |
 | `http_client.py` | Función `call_n8n` para el transporte HTTP |
+| `processor.py` | Procesador que lee consultas, llama al Webhook y guarda sus estados |
+| `main.py` | Punto de entrada que carga la configuración y ejecuta el procesador |
+| `persistencia.py` | Lectura y escritura del estado por identificador en JSON |
 | `config.example.json` | Configuración local de ejemplo, sin claves |
 | `data/.gitkeep` | Carpeta para los archivos de ejecución locales |
 | `plantillas/` | Modelos vacíos de diseño, bitácora y pruebas |

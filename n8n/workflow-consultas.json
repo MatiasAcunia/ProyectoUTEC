@@ -1,0 +1,155 @@
+{
+  "name": "ProyectoUTEC - Gestión Inteligente de Consultas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        -80
+      ],
+      "id": "96e4ee09-fa1a-4bfd-ac07-c23619651485",
+      "name": "Webhook",
+      "webhookId": "764fcecb-b083-4486-8fa7-10e346d50381"
+    },
+    {
+      "parameters": {
+        "enableResponseOutput": true,
+        "respondWith": "json",
+        "responseBody": "{\n  \"recibido\": true,\n  \"mensaje\": \"La consulta llegó correctamente a n8n\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        -48
+      ],
+      "id": "6a6cc795-330f-4eb5-8267-9f0e48e7ac68",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        112
+      ],
+      "id": "96551148-a93b-480d-b2cb-cb7a3da164e1",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "texto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -96
+      ],
+      "id": "d80cd2ce-bbd7-4ba1-b11c-5e6ad32549f3",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "94519c00-8e9b-4cde-88df-60ae8ac70e0a",
+              "name": "question",
+              "value": "={{ $('Webhook').first().json.body.question }}",
+              "type": "string"
+            },
+            {
+              "id": "0c7200b6-b0b2-4edc-8485-e199cd47cd9c",
+              "name": "knowledge_base",
+              "value": "={{ $json.texto }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        336,
+        144
+      ],
+      "id": "a8999af2-e578-4905-911b-861041aff3a4",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "93e5c8af-63d0-408c-ae29-87a2b1a48a6d",
+  "meta": {
+    "instanceId": "7a39f67092c9b5e2ad5609da63033312a7af62ac56a7c9e1a82eafffae4206e4"
+  },
+  "nodeGroups": [],
+  "id": "vgptYTUEf2MgFKTF",
+  "tags": []
+}
