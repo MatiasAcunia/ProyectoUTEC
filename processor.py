@@ -6,6 +6,15 @@ from typing import Callable
 
 from http_client import WebhookError, call_n8n
 from persistencia import cargar_estado, guardar_estado
+from validador import (
+    validar_tipo,
+    no_vacio,
+    validar_tamanio,
+    validar_idioma,
+    proporcion_vocales,
+    caracteres_repetidos,
+    ratio_alfanumerico,
+)
 
 
 ESTADOS_FINALIZADOS = {"resolved", "needs_review"}
@@ -46,8 +55,27 @@ def procesar_inbox(
 
         try:
             pregunta = archivo_consulta.read_text(encoding="utf-8")
-            if not pregunta.strip():
-                raise ValueError("El archivo de consulta está vacío.")
+            if not validar_tipo(pregunta):
+                raise ValueError("Tipo de consulta inválido.")
+
+            if not no_vacio(pregunta):
+                raise ValueError("Consulta vacía.")
+
+            if not validar_tamanio(pregunta):
+                raise ValueError("Consulta demasiado corta.")
+
+            if not validar_idioma(pregunta):
+                raise ValueError("Idioma inválido.")
+
+            if not proporcion_vocales(pregunta):
+                raise ValueError("Proporción de vocales inválida.")
+
+            if caracteres_repetidos(pregunta):
+                raise ValueError("Caracteres repetidos o secuencias inválidas.")
+
+            if not ratio_alfanumerico(pregunta):
+                raise ValueError("Proporción alfanumérica inválida.")
+            
             respuesta = llamar_webhook(
                 webhook_url,
                 {"id": identificador, "question": pregunta},
