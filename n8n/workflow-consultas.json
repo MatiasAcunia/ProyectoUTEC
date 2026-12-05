@@ -131,8 +131,9 @@
       "position": [
         672,
         464
-      ]
-
+      ],
+      "id": "gemini-chat-model",
+      "name": "Google Gemini Chat Model"
     }
   ],
   "pinData": {},
