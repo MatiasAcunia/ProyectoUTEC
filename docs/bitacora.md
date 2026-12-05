@@ -185,17 +185,26 @@ Se utilizó ChatGPT como apoyo para comprender las expresiones, resolver errores
 
 ### 2026-12-05
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
+- Fase del ciclo: Construcción, integración y pruebas.
+- Participantes: Matías Acuña.
+- Entorno de trabajo: Computadora personal, Windows, Git Bash y Docker Desktop.
+- Discusión y análisis: Revisión del proyecto y de la especificación técnica.
 - Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
-- Discord (enlace o resumen):
-- Horas reales por persona:
-- Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
+  - Inicialización local del proyecto, Docker y n8n.
+  - Ejecución de pruebas unitarias (4/4 aprobadas).
+  - Integración de Gemini, Basic LLM Chain y Structured Output Parser.
+  - Configuración del prompt, esquema JSON y respuesta del Webhook.
+  - Primera prueba funcional satisfactoria.
+  - Integración de las siete funciones de validador.py en processor.py.
+  - Creación de requirements.txt para gestionar las dependencias.
+  - Preparación del workflow para compartirlo sin credenciales personales.
+- Decisiones técnicas, alternativas y justificación: Uso de Basic LLM Chain en lugar de AI Agent, recuperación del ID desde el Webhook, lectura dinámica del archivo Markdown y validación previa de consultas para evitar solicitudes innecesarias.
+- Excepciones, errores o programación defensiva analizados: HTTP 404, formato JSON incorrecto, interpretación del esquema, rutas en Git Bash, dependencia langdetect y rechazo de consultas inválidas.
+- Discord (enlace o resumen): Pendiente de registrar.
+- Horas reales por persona: 2 horas.
+- Cambios de organización o responsabilidades: Sin cambios.
+- Uso de IA/ayuda externa y verificación: ChatGPT como apoyo para inicializar el proyecto localmente, configurar n8n e integrar los componentes.
+- Próximos pasos: Evaluar las consultas públicas, comprobar las validaciones incorporadas y completar las pruebas solicitadas.
 
 ### 2026-12-06
 
