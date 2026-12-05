@@ -11,10 +11,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        -352,
-        -80
+        -240,
+        32
       ],
-      "id": "96e4ee09-fa1a-4bfd-ac07-c23619651485",
+      "id": "7579cf79-d223-4b86-b93a-790a2a290257",
       "name": "Webhook",
       "webhookId": "764fcecb-b083-4486-8fa7-10e346d50381"
     },
@@ -22,30 +22,30 @@
       "parameters": {
         "enableResponseOutput": true,
         "respondWith": "json",
-        "responseBody": "{\n  \"recibido\": true,\n  \"mensaje\": \"La consulta llegó correctamente a n8n\"\n}",
+        "responseBody": "={{ {\n  id: $('Webhook').first().json.body.id,\n  ...($json.output ?? $json.text)\n} }}",
         "options": {}
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        560,
-        -48
+        1152,
+        256
       ],
-      "id": "6a6cc795-330f-4eb5-8267-9f0e48e7ac68",
+      "id": "eb9ece07-723a-4de9-a801-cdc74c9ace92",
       "name": "Respond to Webhook"
     },
     {
       "parameters": {
-        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "fileSelector": "/files/knowledge/*.md",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        -96,
-        112
+        16,
+        224
       ],
-      "id": "96551148-a93b-480d-b2cb-cb7a3da164e1",
+      "id": "2e23953a-c40c-4752-95e9-981a8d38ba11",
       "name": "Read/Write Files from Disk"
     },
     {
@@ -57,10 +57,10 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        128,
-        -96
+        240,
+        16
       ],
-      "id": "d80cd2ce-bbd7-4ba1-b11c-5e6ad32549f3",
+      "id": "a0e5b0d5-d663-4d99-851e-576d3d3961c5",
       "name": "Extract from File"
     },
     {
@@ -86,11 +86,53 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        336,
-        144
+        448,
+        256
       ],
-      "id": "a8999af2-e578-4905-911b-861041aff3a4",
+      "id": "50579e6a-737f-4c0b-a2f4-10c12c11b3cf",
       "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ROL:\nSos un asistente encargado de responder consultas\nutilizando exclusivamente la base de conocimiento.\n\nINSTRUCCIONES:\n- Respondé únicamente con información documentada.\n- No inventes información.\n- Clasificá la consulta según su tema principal.\n- Usá resolved cuando puedas responder todas las preguntas.\n- Usá needs_review cuando exista información insuficiente,\n  ambigüedad, un tema fuera de alcance o necesidad de\n  intervención humana.\n- Si una parte requiere revisión, derivá toda la consulta.\n- La ausencia de información no implica una negación.\n\nFORMATO:\n- resolved: answer contiene la respuesta, reason es null\n  y sources contiene al menos una fuente válida.\n- needs_review: answer es null, reason explica la derivación\n  y sources contiene las fuentes pertinentes, si existen.\n- Devolvé los datos concretos, no el JSON Schema.\n- No dupliques fuentes.\n- No generes el identificador.\n\nBASE DE CONOCIMIENTO:\n{{ $json.knowledge_base }}\n\nCONSULTA:\n{{ $json.question }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        256
+      ],
+      "id": "6d245db1-a632-4e0d-9f27-8655a2f12dcf",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"institucion\",\n        \"cursos\",\n        \"inscripciones\",\n        \"horarios\",\n        \"calendario\",\n        \"certificaciones\",\n        \"fuera_de_alcance\"\n      ]\n    },\n    \"status\": {\n      \"type\": \"string\",\n      \"enum\": [\"resolved\", \"needs_review\"]\n    },\n    \"answer\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"reason\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"sources\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"institucion\",\n          \"cursos\",\n          \"inscripciones\",\n          \"calendario\",\n          \"certificaciones\"\n        ]\n      },\n      \"uniqueItems\": true\n    }\n  },\n  \"required\": [\n    \"category\",\n    \"status\",\n    \"answer\",\n    \"reason\",\n    \"sources\"\n  ],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        464
+      ],
+      "id": "8b3ab517-6098-43a7-ad6a-68153cce113b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        464
+      ]
+
     }
   ],
   "pinData": {},
@@ -132,24 +174,58 @@
       "main": [
         [
           {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
             "node": "Respond to Webhook",
             "type": "main",
             "index": 0
           }
         ]
       ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "93e5c8af-63d0-408c-ae29-87a2b1a48a6d",
+  "versionId": "cdbb8f74-bcfa-4d5b-b33f-d93b26e217f5",
   "meta": {
-    "instanceId": "7a39f67092c9b5e2ad5609da63033312a7af62ac56a7c9e1a82eafffae4206e4"
+    "templateCredsSetupCompleted": true,
+    "instanceId": "07ac80809189315492ec0b0ea458b94e63efe53178b0b7e94e8fab2d09c400ff"
   },
   "nodeGroups": [],
-  "id": "vgptYTUEf2MgFKTF",
+  "id": "0LjlgljKdyvW7QMP",
   "tags": []
 }
