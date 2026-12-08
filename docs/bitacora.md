@@ -90,8 +90,8 @@ Completen una entrada por día. La organización inicial del directorio ya está
 
 ## 2026-12-02 — Desarrollo inicial del workflow n8n
 
-**Responsable:** Integrante 3 — Workflow n8n
-**Tiempo dedicado:** 3 horas y 15 minutos.
+- Responsable: Integrante 3 — Workflow n8n
+- Tiempo dedicado: 3 horas y 15 minutos.
 
 ### Actividades realizadas
 
@@ -246,18 +246,25 @@ Se utilizó ChatGPT como apoyo para comprender las expresiones, resolver errores
 
 ### 2026-12-08
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
+- Fase del ciclo: implementación, corrección y pruebas del workflow n8n y su integración con Python.
+- Participantes: trabajo individual sobre las tareas correspondientes al Integrante 3 (workflow n8n).
+- Discusión y análisis: se investigó un falso rechazo de `consulta_006`. La dependencia `langdetect` había clasificado incorrectamente una consulta breve en español como portugués, provocando que Python la registrara con estado `error`.
 - Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
+  - Se eliminó la detección automática de idioma de `validador.py` y su uso en `processor.py`.
+  - Se quitó `langdetect` de `requirements.txt`.
+  - Se conservaron las demás validaciones de entrada.
+  - Se comprobó la compilación de `validador.py` y `processor.py` mediante `py_compile`.
+  - Se probaron localmente las validaciones de entrada con ejemplos en español y francés.
+  - Se ejecutó una prueba aislada de `consulta_006` utilizando directorios temporales. La consulta obtuvo estado `resolved` y fuente `institucion`.
+  - Se contrastó la respuesta con `knowledge/knowledge_base.md`. La prueba no modificó `data/state.json`.
+  - Se documentó el procedimiento y sus limitaciones en `docs/pruebas.md`.
+- Decisiones técnicas, alternativas y justificación: se decidió retirar la detección automática de idioma porque produjo un falso negativo y la especificación técnica no exige que las consultas estén exclusivamente en español. Se mantienen las validaciones de contenido y formato que ya tenía Python.
+- Excepciones, errores o programación defensiva analizados: se identificó el riesgo de falsos positivos de la detección automática de idioma. Queda pendiente probar una consulta en francés a través de Gemini y completar las validaciones condicionales del contrato JSON.
 - Discord (enlace o resumen):
-- Horas reales por persona:
-- Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
-
+- Horas reales por persona: 2 horas y 35 minutos.
+- Cambios de organización o responsabilidades: sin cambios registrados.
+- Uso de IA/ayuda externa y verificación: se utilizó ChatGPT como asistencia para analizar el falso rechazo, orientar las modificaciones y preparar la documentación. Los cambios y resultados se verificaron mediante comandos locales de Python y una ejecución aislada contra el workflow n8n.
+- Próximos pasos: revisar la documentación incorporada, continuar con las pruebas integrales de las doce consultas y abordar la validación completa del contrato JSON antes de considerar finalizada la integración.
 ### 2026-12-09
 
 - Fase del ciclo:

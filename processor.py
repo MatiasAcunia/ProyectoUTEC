@@ -10,7 +10,6 @@ from validador import (
     validar_tipo,
     no_vacio,
     validar_tamanio,
-    validar_idioma,
     proporcion_vocales,
     caracteres_repetidos,
     ratio_alfanumerico,
@@ -63,10 +62,6 @@ def procesar_inbox(
 
             if not validar_tamanio(pregunta):
                 raise ValueError("Consulta demasiado corta.")
-
-            if not validar_idioma(pregunta):
-                raise ValueError("Idioma inválido.")
-
             if not proporcion_vocales(pregunta):
                 raise ValueError("Proporción de vocales inválida.")
 

@@ -197,3 +197,61 @@ Las tres pruebas conservaron el identificador original y devolvieron respuestas 
 - No se han probado todavía combinaciones inválidas de esos campos.
 - Las pruebas funcionales realizadas no demuestran por sí solas que todas las respuestas posibles de Gemini estén libres de información no respaldada.
 - Se recomienda incorporar casos adicionales para errores técnicos, JSON inválido y recuperación ante fallos.
+
+## Verificación posterior: validación de consultas en distintos idiomas — 08/12/2026
+
+### Antecedente
+
+Durante las pruebas anteriores, `consulta_006` había quedado registrada con estado `error` y motivo `Idioma inválido.`. Se investigó el comportamiento de la dependencia `langdetect` y se observó que clasificaba incorrectamente una consulta breve en español como portugués.
+
+Esta detección podía rechazar consultas válidas antes de enviarlas al workflow n8n. Además, la especificación técnica del proyecto no establece que las consultas deban estar exclusivamente en español.
+
+### Modificación realizada
+
+Se eliminó la detección automática de idioma del procesamiento:
+
+- Se quitó la dependencia `langdetect` y su importación de `validador.py`.
+- Se eliminó la función `validar_idioma()` de `validador.py`.
+- Se quitó su importación y llamada desde `processor.py`.
+- Se eliminó `langdetect` de `requirements.txt`.
+- Se conservaron las demás validaciones de entrada implementadas en Python.
+
+### Prueba aislada — `consulta_006`
+
+**Entrada:**
+
+- Archivo: `inbox/consulta_006.txt`.
+- Pregunta: ¿Cómo puedo contactar al área administrativa?
+
+**Resultado esperado:**
+
+La consulta debe superar las validaciones de Python, llegar al workflow y recibir una respuesta respaldada por la base de conocimiento institucional.
+
+**Resultado obtenido:**
+
+- La consulta superó las seis validaciones de entrada ejecutadas en la prueba.
+- El procesamiento devolvió estado `resolved`.
+- ID: `consulta_006`.
+- Categoría: `institucion`.
+- Respuesta: la atención administrativa se realiza exclusivamente por correo electrónico, en `consultas@centrohorizonte.example`, y no existe una sede física de atención al público.
+- Razón: `null`.
+- Fuentes: `institucion`.
+
+**Contraste documental:**
+
+La respuesta coincide con la sección Institución de `knowledge/knowledge_base.md`, que establece tanto el correo de contacto como la ausencia de una sede de atención al público.
+
+**Aislamiento de la prueba:**
+
+La ejecución se realizó utilizando un directorio temporal para la entrada y el archivo de estado. Por lo tanto, no se modificó el archivo real `data/state.json`.
+
+**Resultado: APROBADA.**
+
+### Alcance y limitaciones
+
+- La modificación evita que Python rechace consultas por una clasificación automática de idioma potencialmente incorrecta.
+- Se comprobó que una consulta en español anteriormente rechazada pudo procesarse correctamente después del cambio.
+- También se comprobó mediante pruebas locales de validación que una consulta de ejemplo en francés supera las validaciones de entrada de Python.
+- Todavía no se realizó una prueba integral con Gemini utilizando una pregunta en francés. Por lo tanto, no se afirma que el modelo haya respondido correctamente en ese idioma.
+- Esta prueba no sustituye la validación completa del contrato JSON de la respuesta de Gemini. Las limitaciones sobre las relaciones entre `status`, `answer`, `reason` y `sources` continúan pendientes.
+- Esta mejora se considera una decisión de robustez del procesamiento, no un cambio en el alcance funcional establecido por la especificación técnica.
