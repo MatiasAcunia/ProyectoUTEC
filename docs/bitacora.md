@@ -90,8 +90,8 @@ Completen una entrada por día. La organización inicial del directorio ya está
 
 ## 2026-12-02 — Desarrollo inicial del workflow n8n
 
-**Responsable:** Integrante 3 — Workflow n8n
-**Tiempo dedicado:** 3 horas y 15 minutos.
+- Responsable: Integrante 3 — Workflow n8n
+- Tiempo dedicado: 3 horas y 15 minutos.
 
 ### Actividades realizadas
 
@@ -222,32 +222,49 @@ Se utilizó ChatGPT como apoyo para comprender las expresiones, resolver errores
 
 ### 2026-12-07
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
-- Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
-- Discord (enlace o resumen):
-- Horas reales por persona:
-- Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
+- **Fase del ciclo:** Implementación, integración y pruebas del workflow n8n.
+- **Participantes:** Integrante 3 — Workflow n8n.
+- **Discusión y análisis:** Se trabajó sobre la versión actualizada del workflow del proyecto, incorporando el procesamiento mediante Gemini y la base de conocimiento institucional. Se analizaron los resultados de consultas que pueden responderse con la información disponible, consultas que requieren intervención humana y consultas fuera del alcance institucional.
+- **Trabajo y evidencias:**
+  - Importación y revisión de la versión actualizada del workflow de 8 nodos en n8n local.
+  - Verificación de la configuración de la credencial de Google Gemini.
+  - Ejecución de tres pruebas integrales:
+    - T-06: consulta respondible mediante Gemini, con estado `resolved`.
+    - T-07: consulta que requiere intervención humana, con estado `needs_review`.
+    - T-08: consulta fuera del alcance institucional, con estado `needs_review`.
+  - Verificación de respuestas HTTP 200 y conservación de los identificadores originales de las consultas.
+  - Documentación de las entradas, resultados y limitaciones detectadas en `docs/pruebas.md`.
+  - Actualización de la rama local `workflow-n8n` mediante avance directo respecto de `main`, incorporando los cambios recientes del proyecto.
+  - Recuperación de los cambios documentales mediante Git Stash y preparación de la documentación para su posterior incorporación a la rama de trabajo.
+- **Decisiones técnicas, alternativas y justificación:** Se mantuvo la separación entre respuestas respaldadas por la base de conocimiento y consultas que requieren revisión humana. Se utilizó Git Stash para trasladar los cambios documentales desde `main` hacia `workflow-n8n` sin perder modificaciones ni incluir el archivo de respaldo.
+- **Excepciones, errores o programación defensiva analizados:** Se identificaron limitaciones del esquema JSON para imponer relaciones condicionales entre `status`, `answer`, `reason` y `sources`. Quedaron pendientes pruebas de combinaciones inválidas, JSON malformado, errores técnicos y recuperación ante fallos.
+- **Discord (enlace o resumen):** Sin información registrada durante esta actividad.
+- **Horas reales por persona:** Integrante 3 — 2 horas y 45 minutos.
+- **Cambios de organización o responsabilidades:** Se continuó con las tareas correspondientes al Integrante 3, responsable del workflow n8n.
+- **Uso de IA/ayuda externa y verificación:** Se utilizó asistencia de IA para revisar la configuración, orientar las pruebas y documentar los resultados. Las respuestas generadas por Gemini se contrastaron con la base de conocimiento institucional.
+- **Próximos pasos:** Revisar los cambios de `docs/pruebas.md` y `docs/bitacora.md`, realizar el commit en `workflow-n8n`, subir la rama al repositorio remoto y crear un Pull Request hacia `main`.
 
 ### 2026-12-08
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
+- Fase del ciclo: implementación, corrección y pruebas del workflow n8n y su integración con Python.
+- Participantes: trabajo individual sobre las tareas correspondientes al Integrante 3 (workflow n8n).
+- Discusión y análisis: se investigó un falso rechazo de `consulta_006`. La dependencia `langdetect` había clasificado incorrectamente una consulta breve en español como portugués, provocando que Python la registrara con estado `error`.
 - Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
+  - Se eliminó la detección automática de idioma de `validador.py` y su uso en `processor.py`.
+  - Se quitó `langdetect` de `requirements.txt`.
+  - Se conservaron las demás validaciones de entrada.
+  - Se comprobó la compilación de `validador.py` y `processor.py` mediante `py_compile`.
+  - Se probaron localmente las validaciones de entrada con ejemplos en español y francés.
+  - Se ejecutó una prueba aislada de `consulta_006` utilizando directorios temporales. La consulta obtuvo estado `resolved` y fuente `institucion`.
+  - Se contrastó la respuesta con `knowledge/knowledge_base.md`. La prueba no modificó `data/state.json`.
+  - Se documentó el procedimiento y sus limitaciones en `docs/pruebas.md`.
+- Decisiones técnicas, alternativas y justificación: se decidió retirar la detección automática de idioma porque produjo un falso negativo y la especificación técnica no exige que las consultas estén exclusivamente en español. Se mantienen las validaciones de contenido y formato que ya tenía Python.
+- Excepciones, errores o programación defensiva analizados: se identificó el riesgo de falsos positivos de la detección automática de idioma. Queda pendiente probar una consulta en francés a través de Gemini y completar las validaciones condicionales del contrato JSON.
 - Discord (enlace o resumen):
-- Horas reales por persona:
-- Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
-
+- Horas reales por persona: 2 horas y 35 minutos.
+- Cambios de organización o responsabilidades: sin cambios registrados.
+- Uso de IA/ayuda externa y verificación: se utilizó ChatGPT como asistencia para analizar el falso rechazo, orientar las modificaciones y preparar la documentación. Los cambios y resultados se verificaron mediante comandos locales de Python y una ejecución aislada contra el workflow n8n.
+- Próximos pasos: revisar la documentación incorporada, continuar con las pruebas integrales de las doce consultas y abordar la validación completa del contrato JSON antes de considerar finalizada la integración.
 ### 2026-12-09
 
 - Fase del ciclo:
