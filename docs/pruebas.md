@@ -111,4 +111,89 @@ El nodo Editar campos generó correctamente ambos valores en su salida JSON. La 
 
 **Resultado:** APROBADA.
 
-**Pendiente:** probar el procesamiento con Gemini y validar la respuesta final contra el contrato de salida del proyecto.
+**Actualización:** el procesamiento con Gemini y la respuesta final se verificaron en las pruebas T-06, T-07 y T-08.
+
+## Pruebas integrales del workflow n8n con Gemini — 07/12/2026
+
+### Entorno y procedimiento
+
+- Workflow: ProyectoUTEC - Gestión Inteligente de Consultas.
+- Entorno: n8n local mediante Docker.
+- Método: solicitudes HTTP POST al webhook de prueba `/webhook-test/consultas`.
+- Base de conocimiento: `knowledge/knowledge_base.md`.
+- Cada solicitud se ejecutó individualmente, activando nuevamente el modo de prueba del Webhook.
+- Evidencia: ejecuciones de n8n y respuestas HTTP obtenidas durante las pruebas.
+
+### T-06 — Consulta respondible mediante Gemini
+
+**Entrada:**
+- ID: `consulta_prueba_001`.
+- Pregunta: ¿Necesito saber programar para inscribirme en Programación Inicial?
+
+**Resultado observado:**
+- ID conservado: `consulta_prueba_001`.
+- Categoría: `cursos`.
+- Estado: `resolved`.
+- Respuesta: Programación Inicial no requiere conocimientos previos de programación.
+- Razón: `null`.
+- Fuentes: `cursos`.
+- Código HTTP: 200.
+
+**Contraste documental:** la fuente Cursos establece expresamente que Programación Inicial no requiere conocimientos previos de programación.
+
+**Resultado: APROBADA.**
+
+### T-07 — Consulta que requiere intervención humana
+
+**Entrada:**
+- ID: `consulta_prueba_002`.
+- Pregunta: ¿Qué posibilidades de empleo garantizado ofrece el Centro Horizonte al finalizar sus cursos?
+
+**Resultado observado:**
+- ID conservado: `consulta_prueba_002`.
+- Categoría: `institucion`.
+- Estado: `needs_review`.
+- Respuesta: `null`.
+- Razón: la base de conocimiento no contiene información sobre garantías de empleo. Las consultas sobre convenios empresariales o contrataciones especiales requieren intervención manual.
+- Fuentes: `institucion`.
+- Código HTTP: 200.
+
+**Contraste documental:** la fuente Institución establece que las consultas sobre convenios empresariales o contrataciones especiales se resuelven manualmente. No documenta garantías de empleo.
+
+**Resultado: APROBADA.**
+
+### T-08 — Consulta fuera del alcance institucional
+
+**Entrada:**
+- ID: `consulta_prueba_003`.
+- Pregunta: ¿Cuál es la capital de Francia y cuántos habitantes tiene?
+
+**Resultado observado:**
+- ID conservado: `consulta_prueba_003`.
+- Categoría: `fuera_de_alcance`.
+- Estado: `needs_review`.
+- Respuesta: `null`.
+- Razón: la consulta está fuera del alcance de la base de conocimiento institucional, limitada a información del Centro Horizonte y sus talleres.
+- Fuentes: `[]`.
+- Código HTTP: 200.
+
+**Contraste documental:** la base de conocimiento establece que el sistema solo debe responder con información presente en el documento institucional.
+
+**Resultado: APROBADA.**
+
+### Resumen de pruebas integrales
+
+| Caso | Comportamiento | Resultado |
+|---|---|---|
+| T-06 | Respuesta `resolved` | APROBADA |
+| T-07 | Derivación `needs_review` | APROBADA |
+| T-08 | Consulta fuera de alcance | APROBADA |
+
+Las tres pruebas conservaron el identificador original y devolvieron respuestas HTTP 200.
+
+### Limitaciones pendientes detectadas
+
+- El esquema JSON no impone todas las relaciones condicionales entre `status`, `answer`, `reason` y `sources`.
+- No se han probado todavía combinaciones inválidas de esos campos.
+- Las pruebas funcionales realizadas no demuestran por sí solas que todas las respuestas posibles de Gemini estén libres de información no respaldada.
+- Se recomienda incorporar casos adicionales para errores técnicos, JSON inválido y recuperación ante fallos.
