@@ -310,6 +310,22 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 - Cambios de organización o responsabilidades:
 - Uso de IA/ayuda externa y verificación: Asistente de IA para implementar; verificado con las pruebas unitarias y una ejecución manual con n8n inaccesible.
 - Próximos pasos: probar una corrida completa con n8n/Gemini reales y un Ctrl+C real.
+- 
+- Fase del ciclo: Diseño y construcción.
+- Participantes: Matías Acuña.
+- Trabajo y evidencias: Implementación del patrón Polling mediante
+  consumidor.py, refactorización de processor.py y adaptación de main.py.
+- Decisiones técnicas, alternativas y justificación: Incorporación
+  de una cola limitada, procesamiento secuencial, intervalos de
+  consulta y reintentos controlados.
+- Excepciones, errores o programación defensiva analizados:
+  Prevención de duplicados, sobrecarga y reintentos ilimitados.
+- Discord:
+- Horas reales por persona:
+- Cambios de organización o responsabilidades:
+- Uso de IA/ayuda externa y verificación: ChatGPT como apoyo
+  para el análisis del patrón Polling y la revisión del código.
+- Próximos pasos: Pruebas unitarias e integración.
 
 ### 2026-12-10
 
