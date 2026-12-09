@@ -37,6 +37,13 @@ Añadan una fila por decisión acordada. No presenten alternativas no analizadas
 | Fecha | Tema | Contexto y alternativas | Decisión acordada | Motivo/evidencia | Responsable de registrar |
 |---|---|---|---|---|---|
 | | | | | | |
+| 2026-12-09 | Polling | Procesamiento directo o periódico | Consumidor independiente | Control del ritmo de solicitudes a n8n | Matías Acuña |
+| 2026-12-09 | Separación de responsabilidades | Procesador único o componentes separados | Consumidor y procesador independientes | Separar adquisición, validación y ejecución | Matías Acuña |
+| 2026-12-09 | Cola interna | Lista, set o diccionario | Diccionario de ID y pregunta | Orden de inserción y prevención de duplicados | Matías Acuña |
+| 2026-12-09 | Control de carga | Procesamiento paralelo o secuencial | Cola de 100 consultas, procesamiento individual e intervalo de 20 segundos | Evitar saturación del servicio | Matías Acuña |
+| 2026-12-09 | Reintentos | Reintentos ilimitados o controlados | Tres reintentos adicionales, contador persistente y reencolado al final | Evitar ciclos infinitos y bloqueo de otras consultas | Matías Acuña |
+
+Nota de integración del 09/12/2026: prevalece el consumidor continuo con cola de 20 consultas e intervalo de 15 segundos (valores configurables de la implementación local final), un intento inicial y tres reintentos. Se incorporan los límites configurables, logging, cierre controlado, bloqueo y recuperación de la otra implementación. Los errores locales se registran con `status: error`, `recoverable` y `attempts`; se admite la lectura del contador anterior `intentos`. El excedente permanece en el inbox para ciclos posteriores.
 
 ## Manejo de errores y programación defensiva
 

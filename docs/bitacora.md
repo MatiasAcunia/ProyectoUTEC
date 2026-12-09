@@ -265,19 +265,67 @@ Se utilizó ChatGPT como apoyo para comprender las expresiones, resolver errores
 - Cambios de organización o responsabilidades: sin cambios registrados.
 - Uso de IA/ayuda externa y verificación: se utilizó ChatGPT como asistencia para analizar el falso rechazo, orientar las modificaciones y preparar la documentación. Los cambios y resultados se verificaron mediante comandos locales de Python y una ejecución aislada contra el workflow n8n.
 - Próximos pasos: revisar la documentación incorporada, continuar con las pruebas integrales de las doce consultas y abordar la validación completa del contrato JSON antes de considerar finalizada la integración.
+
+Parte 2: del mismo día:
+
+2026-12-08 — Caché de la base de conocimiento y ajuste del prompt
+- Fase del ciclo: implementación, corrección y pruebas del workflow n8n.
+- Participantes: Juan Camejo (Integrante 3 — Workflow n8n).
+- Discusión y análisis: el workflow leía knowledge_base.md desde disco en cada consulta. Se buscó que la base se lea una sola vez y quede guardada para las consultas siguientes. Un primer intento con una Data Table (nodo Insert row en paralelo a Extract from File) tenía un error de conexión: la salida de Insert row volvía a la entrada de Extract from File, por lo que Extract, Edit Fields, Gemini y Respond to Webhook se ejecutaban dos veces por consulta. Además, Insert row recibía el archivo binario y no el texto extraído. Ese intento se descartó.
+- Trabajo y evidencias:
+Se implementó la caché con los datos estáticos del workflow ($getWorkflowStaticData('global')), que n8n conserva entre ejecuciones de producción. Se agregaron tres nodos:
+Leer caché (Code): comprueba si el texto está guardado y vigente.
+¿Está en caché? (IF): si está vigente, pasa directo a Edit Fields; si no, lee el archivo.
+Guardar en caché (Code): después de Read/Write Files y Extract from File, une el texto de los .md leídos, lo guarda junto con la hora de carga y falla con un mensaje claro si el texto está vacío.
+- Ambas ramas entregan el campo texto, por lo que Edit Fields, Basic LLM Chain y Respond to Webhook no cambiaron.
+- La caché vence a la hora (TTL_MS en Leer caché) para que los cambios en la base de conocimiento se tomen sin intervención manual.
+Primera ejecución completa con el workflow nuevo: consulta_007, consulta_008, consulta_010, consulta_011 y consulta_012 devolvieron HTTP 500 y quedaron en error. En ejecuciones posteriores se procesaron sin cambios en el workflow y Python las reintentó correctamente.
+Se detectó que consulta_009 y consulta_011 (cursos presenciales en enero de 2027) quedaban resolved, aunque la base solo indica que no hay información publicada ni fechas anunciadas. Según la especificación técnica deben derivarse.
+Se reescribió el prompt de Basic LLM Chain con una sección "REGLA CLAVE" al inicio: informar que no hay datos no equivale a resolver la consulta y solo una negación explícita de la base permite responder que algo no existe.
+Ejecución final desde cero (sin data/state.json): consulta_001 a consulta_008 quedaron resolved y consulta_009 a consulta_012 quedaron needs_review, en concordancia con knowledge/knowledge_base.md y la especificación técnica.
+Se actualizó n8n/workflow-consultas.json con los nodos de caché y el nuevo prompt.
+Decisiones técnicas, alternativas y justificación: se eligieron los datos estáticos del workflow en lugar de una Data Table porque no requieren crear ni administrar una tabla y la lógica queda contenida en el propio workflow. La caché no reduce los tokens enviados a Gemini, ya que la base se sigue incluyendo en el prompt de cada consulta; evita la lectura repetida del archivo. n8n sigue leyendo el Markdown en la primera consulta y cada vez que vence la caché.
+Excepciones, errores o programación defensiva analizados:
+Los datos estáticos solo se guardan en ejecuciones de producción (webhook /webhook/consultas con el workflow publicado); las ejecuciones manuales desde el editor siempre leen el archivo.
+Los dos workflows usaban la misma ruta de webhook, por lo que hubo que despublicar el anterior para que las consultas llegaran al nuevo.
+En n8n 2.x los cambios guardados en un workflow publicado no se aplican al webhook de producción hasta volver a publicarlo.
+La causa de los HTTP 500 no quedó confirmada; la hipótesis es el límite de solicitudes por minuto de la capa gratuita de Gemini, porque las consultas se procesaron sin cambios en una ejecución posterior.
+Discord (enlace o resumen): sin información registrada durante esta actividad.
+- Horas reales por persona: Juan Camejo — 2 horas y 45 minutos.
+- Cambios de organización o responsabilidades: sin cambios registrados.
+Los resultados se verificaron ejecutando main.py contra el workflow publicado y contrastando las clasificaciones con la base de conocimiento y la especificación técnica.
+Próximos pasos: revisar en data/state.json el texto de answer, reason y sources de cada consulta; confirmar la causa de los HTTP 500 desde el historial de ejecuciones de n8n; documentar las pruebas de la caché en docs/pruebas.md.
+
+
 ### 2026-12-09
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
-- Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
+- Fase del ciclo: Implementación y robustecimiento del procesamiento Python.
+- Participantes: Juan Camejo
+- Discusión y análisis: Se revisó `main.py`, `processor.py`, `persistencia.py`, `http_client.py` y las pruebas. Se decidió reutilizar `inbox` como buffer y `state.json` como estado, sin cola ni dependencias nuevas.
+- Trabajo y evidencias: `processor.py` con estado `processing`, errores recuperables/no recuperables, límites configurables, bloqueo de ejecución, cierre controlado y logs; `main.py` con configuración opcional y señales. 19 pruebas OK (ver docs/pruebas.md).
+- Decisiones técnicas, alternativas y justificación: rechazo por buffer lleno = la consulta no se admite en esa ejecución pero queda en el inbox (no se pierde). Se validó el contrato completo de la respuesta (seis campos). `http_client.py` y el workflow de n8n no se modificaron.
+- Excepciones, errores o programación defensiva analizados: n8n apagado, timeout, HTTP 404/500, JSON inválido, contrato incumplido, consulta inválida, fallo de persistencia, interrupción.
 - Discord (enlace o resumen):
+- Horas reales por persona: 3hs con 45 minutos.
+- Cambios de organización o responsabilidades:
+- Uso de IA/ayuda externa y verificación: Asistente de IA para implementar; verificado con las pruebas unitarias y una ejecución manual con n8n inaccesible.
+- Próximos pasos: probar una corrida completa con n8n/Gemini reales y un Ctrl+C real.
+- 
+- Fase del ciclo: Diseño y construcción.
+- Participantes: Matías Acuña.
+- Trabajo y evidencias: Implementación del patrón Polling mediante
+  consumidor.py, refactorización de processor.py y adaptación de main.py.
+- Decisiones técnicas, alternativas y justificación: Incorporación
+  de una cola limitada, procesamiento secuencial, intervalos de
+  consulta y reintentos controlados.
+- Excepciones, errores o programación defensiva analizados:
+  Prevención de duplicados, sobrecarga y reintentos ilimitados.
+- Discord:
 - Horas reales por persona:
 - Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
+- Uso de IA/ayuda externa y verificación: ChatGPT como apoyo
+  para el análisis del patrón Polling y la revisión del código.
+- Próximos pasos: Pruebas unitarias e integración.
 
 ### 2026-12-10
 
