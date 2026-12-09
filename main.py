@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 
 from persistencia import ErrorEstado
-from processor import ErrorProcesamiento, procesar_inbox
+from processor import ErrorProcesamiento
+from consumer import Consumidor
 
 
 DIRECTORIO_PROYECTO = Path(__file__).resolve().parent
@@ -63,11 +64,13 @@ def main() -> int:
 
     try:
         configuracion = cargar_configuracion(argumentos.config)
-        procesar_inbox(
-            resolver_ruta(configuracion["inbox_dir"]),
-            resolver_ruta(configuracion["state_file"]),
-            configuracion["webhook_url"],
+        consumidor = Consumidor(
+        resolver_ruta(configuracion["inbox_dir"]),
+        resolver_ruta(configuracion["state_file"]),
+        configuracion["webhook_url"],
         )
+
+        consumidor.iniciar()
     except (ErrorConfiguracion, ErrorEstado, ErrorProcesamiento) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

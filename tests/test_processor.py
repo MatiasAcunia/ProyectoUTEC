@@ -5,6 +5,8 @@ from pathlib import Path
 from http_client import WebhookError
 from processor import procesar_inbox
 from persistencia import ErrorEstado, cargar_estado, guardar_estado
+from consumidor import Consumidor
+from unittest.mock import patch
 
 
 class PersistenciaTests(unittest.TestCase):
@@ -43,7 +45,7 @@ class ProcesadorTests(unittest.TestCase):
             inbox.mkdir()
             (inbox / "consulta_finalizada.txt").write_text("Consulta ya resuelta", encoding="utf-8")
             (inbox / "consulta_error.txt").write_text("Consulta que debe reintentarse", encoding="utf-8")
-            (inbox / "consulta_nueva.txt").write_text("Consulta nueva", encoding="utf-8")
+            (inbox / "consulta_nueva.txt").write_text("Consulta nueva sobre los cursos", encoding="utf-8")
             ruta_estado = raiz / "data" / "state.json"
             guardar_estado(
                 ruta_estado,
@@ -78,7 +80,14 @@ class ProcesadorTests(unittest.TestCase):
                     "sources": ["cursos"],
                 }
 
-            procesar_inbox(inbox, ruta_estado, "http://n8n.test", webhook)
+            consumidor = Consumidor(inbox, ruta_estado, "http://n8n.test")
+
+            with patch("consumidor.procesar_inbox", side_effect=lambda *args:
+                    procesar_inbox(*args, llamar_webhook=webhook)):
+
+                consumidor.consultar_canal()
+                consumidor.procesar_siguiente()
+                consumidor.procesar_siguiente()
 
             estado = cargar_estado(ruta_estado)
             self.assertEqual(llamadas, ["consulta_error", "consulta_nueva"])
@@ -90,17 +99,16 @@ class ProcesadorTests(unittest.TestCase):
     def test_webhook_error_is_saved_and_retried_on_next_run(self):
         with tempfile.TemporaryDirectory() as directorio:
             raiz = Path(directorio)
-            inbox = raiz / "inbox"
-            inbox.mkdir()
-            (inbox / "consulta_001.txt").write_text("Pregunta", encoding="utf-8")
             ruta_estado = raiz / "state.json"
             intentos = 0
 
             def webhook(url, payload):
                 nonlocal intentos
                 intentos += 1
+
                 if intentos == 1:
                     raise WebhookError("Webhook no disponible")
+
                 return {
                     "id": payload["id"],
                     "status": "needs_review",
@@ -110,14 +118,33 @@ class ProcesadorTests(unittest.TestCase):
                     "sources": [],
                 }
 
-            procesar_inbox(inbox, ruta_estado, "http://n8n.test", webhook)
-            self.assertEqual(cargar_estado(ruta_estado)["consulta_001"]["status"], "error")
+            procesar_inbox(
+                "Pregunta",
+                "http://n8n.test",
+                "consulta_001",
+                ruta_estado,
+                webhook
+            )
 
-            procesar_inbox(inbox, ruta_estado, "http://n8n.test", webhook)
+            self.assertEqual(
+                cargar_estado(ruta_estado)["consulta_001"]["status"],
+                "error"
+            )
+
+            procesar_inbox(
+                "Pregunta",
+                "http://n8n.test",
+                "consulta_001",
+                ruta_estado,
+                webhook
+            )
 
             self.assertEqual(intentos, 2)
-            self.assertEqual(cargar_estado(ruta_estado)["consulta_001"]["status"], "needs_review")
+            self.assertEqual(
+                cargar_estado(ruta_estado)["consulta_001"]["status"],
+                "needs_review"
+            )
 
-
+  
 if __name__ == "__main__":
     unittest.main()

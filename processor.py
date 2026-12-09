@@ -16,7 +16,8 @@ from validador import (
 )
 
 
-ESTADOS_FINALIZADOS = {"resolved", "needs_review"}
+
+ESTADOS_FINALIZADOS = {"resolved", "needs_review"} 
 
 
 class ErrorProcesamiento(Exception):
@@ -31,61 +32,40 @@ def validar_respuesta_minima(respuesta: dict, identificador: str) -> None:
 
 
 def procesar_inbox(
-    directorio_entrada: Path,
-    archivo_estado: Path,
+    pregunta: str,
     webhook_url: str,
+    id_consulta: str,
+    archivo_estado: Path,
     llamar_webhook: Callable[[str, dict[str, str]], dict] = call_n8n,
-) -> None:
-    if not directorio_entrada.is_dir():
-        raise ErrorProcesamiento(f"No existe el directorio de consultas: {directorio_entrada}")
+) -> dict:
 
     estado = cargar_estado(archivo_estado)
-    consultas = sorted(directorio_entrada.glob("*.txt"))
-    if not consultas:
-        print(f"No se encontraron archivos .txt en {directorio_entrada}.")
-        return
 
-    for archivo_consulta in consultas:
-        identificador = archivo_consulta.stem
-        registro_previo = estado.get(identificador, {})
-        if registro_previo.get("status") in ESTADOS_FINALIZADOS:
-            print(f"{identificador}: ya procesada; se omite.")
-            continue
+    try:
+        respuesta = llamar_webhook(
+            webhook_url,
+            {"id": id_consulta, "question": pregunta},
+        )
 
-        try:
-            pregunta = archivo_consulta.read_text(encoding="utf-8")
-            if not validar_tipo(pregunta):
-                raise ValueError("Tipo de consulta inválido.")
+        validar_respuesta_minima(respuesta, id_consulta)
 
-            if not no_vacio(pregunta):
-                raise ValueError("Consulta vacía.")
+    except (OSError, UnicodeError, WebhookError, ValueError) as exc:
 
-            if not validar_tamanio(pregunta):
-                raise ValueError("Consulta demasiado corta.")
-            if not proporcion_vocales(pregunta):
-                raise ValueError("Proporción de vocales inválida.")
+        estado[id_consulta] = {
+            "id": id_consulta,
+            "status": "error",
+            "reason": str(exc),
+            "intentos": estado.get(id_consulta, {}).get("intentos", 0) + 1,
+        }
 
-            if caracteres_repetidos(pregunta):
-                raise ValueError("Caracteres repetidos o secuencias inválidas.")
-
-            if not ratio_alfanumerico(pregunta):
-                raise ValueError("Proporción alfanumérica inválida.")
-            
-            respuesta = llamar_webhook(
-                webhook_url,
-                {"id": identificador, "question": pregunta},
-            )
-            validar_respuesta_minima(respuesta, identificador)
-        except (OSError, UnicodeError, WebhookError, ValueError) as exc:
-            estado[identificador] = {
-                "id": identificador,
-                "status": "error",
-                "reason": str(exc),
-            }
-            guardar_estado(archivo_estado, estado)
-            print(f"{identificador}: error: {exc}", file=sys.stderr)
-            continue
-
-        estado[identificador] = respuesta
         guardar_estado(archivo_estado, estado)
-        print(f"{identificador}: {respuesta['status']}.")
+        print(f"{id_consulta}: error: {exc}", file=sys.stderr)
+
+        return estado[id_consulta]
+
+    estado[id_consulta] = respuesta
+    guardar_estado(archivo_estado, estado)
+
+    print(f"{id_consulta}: {respuesta['status']}.")
+
+    return respuesta
