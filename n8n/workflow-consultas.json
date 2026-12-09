@@ -1,5 +1,5 @@
 {
-  "name": "ProyectoUTEC - Gestión Inteligente de Consultas",
+  "name": "ProyectoUTEC - Gestión Inteligente de Consultas (con caché)",
   "nodes": [
     {
       "parameters": {
@@ -11,10 +11,10 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.2,
       "position": [
-        -240,
-        32
+        0,
+        0
       ],
-      "id": "7579cf79-d223-4b86-b93a-790a2a290257",
+      "id": "a3ed2639-f527-487f-a181-c91cccad470c",
       "name": "Webhook",
       "webhookId": "764fcecb-b083-4486-8fa7-10e346d50381"
     },
@@ -28,10 +28,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1152,
-        256
+        1952,
+        0
       ],
-      "id": "eb9ece07-723a-4de9-a801-cdc74c9ace92",
+      "id": "9c63d7c1-8454-45ae-947c-c5b6233d16a7",
       "name": "Respond to Webhook"
     },
     {
@@ -42,10 +42,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        16,
-        224
+        672,
+        192
       ],
-      "id": "2e23953a-c40c-4752-95e9-981a8d38ba11",
+      "id": "7bdd335f-23eb-4d30-9609-392641e0fb7f",
       "name": "Read/Write Files from Disk"
     },
     {
@@ -57,10 +57,10 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        240,
-        16
+        896,
+        192
       ],
-      "id": "a0e5b0d5-d663-4d99-851e-576d3d3961c5",
+      "id": "e59effe0-44ea-4f1c-acc8-d4f006c95e8c",
       "name": "Extract from File"
     },
     {
@@ -86,26 +86,26 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
-        448,
-        256
+        1344,
+        0
       ],
-      "id": "50579e6a-737f-4c0b-a2f4-10c12c11b3cf",
+      "id": "251981a3-d2e2-4ac4-b489-e985f087d5e4",
       "name": "Edit Fields"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=ROL:\nSos un asistente encargado de responder consultas\nutilizando exclusivamente la base de conocimiento.\n\nINSTRUCCIONES:\n- Respondé únicamente con información documentada.\n- No inventes información.\n- Clasificá la consulta según su tema principal.\n- Usá resolved cuando puedas responder todas las preguntas.\n- Usá needs_review cuando exista información insuficiente,\n  ambigüedad, un tema fuera de alcance o necesidad de\n  intervención humana.\n- Si una parte requiere revisión, derivá toda la consulta.\n- La ausencia de información no implica una negación.\n\nFORMATO:\n- resolved: answer contiene la respuesta, reason es null\n  y sources contiene al menos una fuente válida.\n- needs_review: answer es null, reason explica la derivación\n  y sources contiene las fuentes pertinentes, si existen.\n- Devolvé los datos concretos, no el JSON Schema.\n- No dupliques fuentes.\n- No generes el identificador.\n\nBASE DE CONOCIMIENTO:\n{{ $json.knowledge_base }}\n\nCONSULTA:\n{{ $json.question }}",
+        "text": "=ROL:\nSos un asistente encargado de responder consultas\nutilizando exclusivamente la base de conocimiento.\n\nREGLA CLAVE (tiene prioridad sobre todo lo demás):\n- Si para contestar alguna parte de la consulta tendrías que decir\n  \"no hay información publicada\", \"no está confirmado\", \"no fue\n  anunciado\" o algo equivalente, entonces status es needs_review,\n  answer es null y reason explica qué información falta.\n- Informar que no hay datos NO es resolver la consulta.\n- La ausencia de información no implica una negación: nunca\n  respondas que algo no existe o no se hará si la base solo dice\n  que no hay información sobre eso.\n- Solo una negación explícita de la base (por ejemplo \"no se ofrece\n  certificación internacional\") permite responder que algo no existe.\n\nINSTRUCCIONES:\n- Respondé únicamente con información documentada.\n- No inventes información.\n- Clasificá la consulta según su tema principal.\n- Usá resolved solo cuando puedas responder todas las partes de la\n  consulta con hechos explícitos de la base.\n- Usá needs_review cuando exista información insuficiente,\n  ambigüedad, un tema fuera de alcance o necesidad de\n  intervención humana.\n- Si una parte requiere revisión, derivá toda la consulta.\n\nFORMATO:\n- resolved: answer contiene la respuesta, reason es null\n  y sources contiene al menos una fuente válida.\n- needs_review: answer es null, reason explica la derivación\n  y sources contiene las fuentes pertinentes, si existen.\n- Devolvé los datos concretos, no el JSON Schema.\n- No dupliques fuentes.\n- No generes el identificador.\n\nBASE DE CONOCIMIENTO:\n{{ $json.knowledge_base }}\n\nCONSULTA:\n{{ $json.question }}",
         "hasOutputParser": true,
         "batching": {}
       },
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        672,
-        256
+        1568,
+        0
       ],
-      "id": "6d245db1-a632-4e0d-9f27-8655a2f12dcf",
+      "id": "06b21b1f-7b78-455c-8c7e-2418a30b62c3",
       "name": "Basic LLM Chain"
     },
     {
@@ -116,24 +116,91 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        816,
-        464
+        1712,
+        208
       ],
-      "id": "8b3ab517-6098-43a7-ad6a-68153cce113b",
+      "id": "b3d2cd9e-1e23-401c-9ba5-69bbbfce02da",
       "name": "Structured Output Parser"
     },
     {
       "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        672,
-        464
+        1568,
+        208
       ],
-      "id": "gemini-chat-model",
-      "name": "Google Gemini Chat Model"
+      "id": "89075583-7a4a-412b-86ee-987e66907726",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JqBVgFIOHcXdP20I",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Caché de la base de conocimiento guardada en los datos estáticos del workflow.\n// Persiste entre ejecuciones de producción (llamadas al webhook /webhook/consultas).\nconst cache = $getWorkflowStaticData('global');\nconst TTL_MS = 60 * 60 * 1000; // 1 hora: pasado ese tiempo se vuelve a leer el archivo\n\nconst vigente =\n  typeof cache.knowledge_base === 'string' &&\n  cache.knowledge_base.trim().length > 0 &&\n  Date.now() - (cache.cargado_en ?? 0) < TTL_MS;\n\nreturn [{\n  json: {\n    en_cache: vigente,\n    texto: vigente ? cache.knowledge_base : null,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b1b416e6-8950-46b4-a3d4-19277bdb4410",
+      "name": "Leer caché"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c883ad1f-9a53-49d1-8a85-b3d6d8e133b1",
+              "leftValue": "={{ $json.en_cache }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "dea58d49-e800-487f-96a9-126899619a0a",
+      "name": "¿Está en caché?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Une el texto de todos los .md leídos (hoy hay uno solo) y lo guarda en caché.\nconst texto = $input.all()\n  .map((item) => item.json.texto)\n  .filter((t) => typeof t === 'string' && t.trim().length > 0)\n  .join('\\n\\n');\n\nif (!texto) {\n  throw new Error('No se pudo leer la base de conocimiento o está vacía');\n}\n\nconst cache = $getWorkflowStaticData('global');\ncache.knowledge_base = texto;\ncache.cargado_en = Date.now();\n\nreturn [{ json: { en_cache: false, texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "95d1f402-b306-4b3d-9ebb-9a2754b095e5",
+      "name": "Guardar en caché"
     }
   ],
   "pinData": {},
@@ -142,7 +209,7 @@
       "main": [
         [
           {
-            "node": "Read/Write Files from Disk",
+            "node": "Leer caché",
             "type": "main",
             "index": 0
           }
@@ -164,7 +231,7 @@
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "Guardar en caché",
             "type": "main",
             "index": 0
           }
@@ -214,6 +281,46 @@
           }
         ]
       ]
+    },
+    "Leer caché": {
+      "main": [
+        [
+          {
+            "node": "¿Está en caché?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Está en caché?": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en caché": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -221,12 +328,11 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "cdbb8f74-bcfa-4d5b-b33f-d93b26e217f5",
+  "versionId": "bd3653a8-bbbd-484f-9a63-286029e3f9ab",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "07ac80809189315492ec0b0ea458b94e63efe53178b0b7e94e8fab2d09c400ff"
+    "instanceId": "7a39f67092c9b5e2ad5609da63033312a7af62ac56a7c9e1a82eafffae4206e4"
   },
   "nodeGroups": [],
-  "id": "0LjlgljKdyvW7QMP",
+  "id": "5RkQvjeEhfuWH9yg",
   "tags": []
 }
