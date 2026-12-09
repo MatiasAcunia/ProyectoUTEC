@@ -267,17 +267,21 @@ Se utilizó ChatGPT como apoyo para comprender las expresiones, resolver errores
 - Próximos pasos: revisar la documentación incorporada, continuar con las pruebas integrales de las doce consultas y abordar la validación completa del contrato JSON antes de considerar finalizada la integración.
 ### 2026-12-09
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
-- Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
+- Fase del ciclo: Diseño y construcción.
+- Participantes: Matías Acuña.
+- Trabajo y evidencias: Implementación del patrón Polling mediante
+  consumidor.py, refactorización de processor.py y adaptación de main.py.
+- Decisiones técnicas, alternativas y justificación: Incorporación
+  de una cola limitada, procesamiento secuencial, intervalos de
+  consulta y reintentos controlados.
 - Excepciones, errores o programación defensiva analizados:
-- Discord (enlace o resumen):
+  Prevención de duplicados, sobrecarga y reintentos ilimitados.
+- Discord:
 - Horas reales por persona:
 - Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
+- Uso de IA/ayuda externa y verificación: ChatGPT como apoyo
+  para el análisis del patrón Polling y la revisión del código.
+- Próximos pasos: Pruebas unitarias e integración.
 
 ### 2026-12-10
 
