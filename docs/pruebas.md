@@ -255,3 +255,36 @@ La ejecución se realizó utilizando un directorio temporal para la entrada y el
 - Todavía no se realizó una prueba integral con Gemini utilizando una pregunta en francés. Por lo tanto, no se afirma que el modelo haya respondido correctamente en ese idioma.
 - Esta prueba no sustituye la validación completa del contrato JSON de la respuesta de Gemini. Las limitaciones sobre las relaciones entre `status`, `answer`, `reason` y `sources` continúan pendientes.
 - Esta mejora se considera una decisión de robustez del procesamiento, no un cambio en el alcance funcional establecido por la especificación técnica.
+
+
+## Buffer secuencial, control de carga y errores — 09/12/2026
+
+### Diseño y parámetros
+
+- El `inbox` es el buffer de entrada y `data/state.json` el registro persistente; no se creó una segunda cola.
+- Las consultas se procesan de a una, en orden de nombre de archivo (`consulta_001`, `consulta_002`...).
+- Estados guardados: `processing` (antes de llamar a n8n), `resolved`, `needs_review` y `error` (con `recoverable` y `attempts`). Si el programa se interrumpe, `processing` se recupera y reintenta en la siguiente ejecución.
+- Errores no recuperables (consulta inválida, ilegible o demasiado larga): no se reintentan salvo con `--reintentar-errores`. Errores recuperables (n8n apagado, timeout, HTTP 404/500, JSON inválido, contrato incumplido, fallo de lectura): se reintentan en cada ejecución hasta `max_intentos`.
+- Un archivo `state.json.lock` impide dos ejecuciones simultáneas; si quedó tras un cierre brusco, se elimina a mano.
+- Cierre controlado: Ctrl+C (o SIGTERM) termina la consulta en curso, no inicia otras y deja el resto en el inbox. Una segunda señal aborta.
+- Log en consola y en `logs/procesamiento.log` (fecha, id, estado inicial/final, duración, pendientes, motivo); no se registra el texto de las consultas.
+
+| Parámetro (`config.json`) | Valor predeterminado | Efecto |
+|---|---|---|
+| `max_pendientes` | 50 | Consultas admitidas por ejecución; las demás se rechazan con aviso y siguen en el inbox |
+| `max_caracteres` | 2000 | Tamaño máximo de una consulta (error no recuperable) |
+| `timeout_http` | 90 | Segundos de espera por respuesta de n8n |
+| `max_intentos` | 3 | Fallos recuperables antes de pasar a error no recuperable |
+| `log_file` | `logs/procesamiento.log` | Archivo de log |
+
+### Resultados reales
+
+- Comando: `python -m unittest discover -s tests -v`. Resultado: 19 pruebas, todas OK, con n8n simulado mediante mocks (sin Gemini ni n8n real).
+- Antes de los cambios, 2 de las 4 pruebas existentes ya fallaban porque usaban consultas de menos de 15 caracteres que el validador rechaza; se corrigieron los textos de prueba.
+- Cubren: secuencialidad y orden, límite y rechazo del buffer, timeout, n8n inaccesible, HTTP 404 y 500, JSON inválido, contrato incumplido, consultas inválidas, límite de intentos, recuperación de `processing`, `KeyboardInterrupt`, apagado controlado, ausencia de duplicados, bloqueo y error de persistencia.
+- Prueba manual: `main.py` con una URL inaccesible dejó la consulta en `error` recuperable, escribió el log, devolvió código 1 y liberó el bloqueo.
+
+### No verificado
+
+- No se ejecutó una corrida completa contra n8n/Gemini reales con estos cambios, ni una interrupción real con Ctrl+C en consola.
+- No se valida la coherencia entre `sources` y `category` de la respuesta.

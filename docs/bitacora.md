@@ -299,6 +299,18 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 
 ### 2026-12-09
 
+- Fase del ciclo: Implementación y robustecimiento del procesamiento Python.
+- Participantes: Juan Camejo
+- Discusión y análisis: Se revisó `main.py`, `processor.py`, `persistencia.py`, `http_client.py` y las pruebas. Se decidió reutilizar `inbox` como buffer y `state.json` como estado, sin cola ni dependencias nuevas.
+- Trabajo y evidencias: `processor.py` con estado `processing`, errores recuperables/no recuperables, límites configurables, bloqueo de ejecución, cierre controlado y logs; `main.py` con configuración opcional y señales. 19 pruebas OK (ver docs/pruebas.md).
+- Decisiones técnicas, alternativas y justificación: rechazo por buffer lleno = la consulta no se admite en esa ejecución pero queda en el inbox (no se pierde). Se validó el contrato completo de la respuesta (seis campos). `http_client.py` y el workflow de n8n no se modificaron.
+- Excepciones, errores o programación defensiva analizados: n8n apagado, timeout, HTTP 404/500, JSON inválido, contrato incumplido, consulta inválida, fallo de persistencia, interrupción.
+- Discord (enlace o resumen):
+- Horas reales por persona: 3hs con 45 minutos.
+- Cambios de organización o responsabilidades:
+- Uso de IA/ayuda externa y verificación: Asistente de IA para implementar; verificado con las pruebas unitarias y una ejecución manual con n8n inaccesible.
+- Próximos pasos: probar una corrida completa con n8n/Gemini reales y un Ctrl+C real.
+- 
 - Fase del ciclo: Diseño y construcción.
 - Participantes: Matías Acuña.
 - Trabajo y evidencias: Implementación del patrón Polling mediante

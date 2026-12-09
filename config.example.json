@@ -1,5 +1,10 @@
 {
   "webhook_url": "http://127.0.0.1:5678/webhook/consultas",
   "inbox_dir": "inbox",
-  "state_file": "data/state.json"
+  "state_file": "data/state.json",
+  "log_file": "logs/procesamiento.log",
+  "max_pendientes": 50,
+  "max_caracteres": 2000,
+  "timeout_http": 90,
+  "max_intentos": 3
 }

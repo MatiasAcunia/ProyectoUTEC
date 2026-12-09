@@ -10,3 +10,4 @@ apikey*
 *.key
 credentials*.json
 database.sqlite*
+logs/
