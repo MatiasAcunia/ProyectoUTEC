@@ -327,6 +327,18 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
   para el análisis del patrón Polling y la revisión del código.
 - Próximos pasos: Pruebas unitarias e integración.
 
+- Fase del ciclo: Pruebas de integración.
+- Participantes: Carlos Silva.
+- Discusión y análisis: Al ejecutar `python main.py`, no era evidente si Python estaba enviando consultas a n8n. La prueba directa al webhook había respondido correctamente, pero no incorporaba la consulta al flujo de entrada de Python. Se comprobó que las consultas ya finalizadas se omiten y que el consumidor continúa esperando nuevos archivos en `inbox/`.
+- Trabajo y evidencias: Se creó `inbox/prueba_001.txt` con una consulta nueva y se ejecutó `python main.py`. La terminal informó `id=prueba_001 inicial=pending final=resolved duracion=1.27s`. En `data/state.json` quedó registrada la respuesta con categoría `institucion`, el correo `consultas@centrohorizonte.example` y la fuente `institucion`. Se verificó el recorrido Python → n8n/Gemini → persistencia.
+- Decisiones técnicas, alternativas y justificación: Para volver a procesar una consulta se utilizó un identificador nuevo, porque el estado persistente evita repetir consultas con estado `resolved` o `needs_review`. No se modificó el código del procesador.
+- Excepciones, errores o programación defensiva analizados: Se identificó que la espera de 15 segundos por nuevos archivos podía confundirse con una falla cuando no había consultas pendientes. La llamada directa al webhook y la ejecución mediante `main.py` son pruebas separadas; la primera no agrega archivos a `inbox/`.
+- Discord (enlace o resumen):
+- Horas reales por persona:
+- Cambios de organización o responsabilidades:
+- Uso de IA/ayuda externa y verificación: Asistente de IA para orientar el diagnóstico. Resultado contrastado con la salida de terminal y `data/state.json`.
+- Próximos pasos: Continuar las pruebas de integración con consultas nuevas y registrar sus resultados.
+
 ### 2026-12-10
 
 - Fase del ciclo:
