@@ -1,0 +1,7 @@
+Prueba T-16 (2026-12-12): archivo de estado corrupto, con el CLI real.
+state.json de prueba (copia temporal): { "consulta_001": {"status": "resolved"     <- JSON truncado
+Comando: python main.py --config <carpeta temporal>/config.json
+Salida:  Error: El archivo de estado contiene JSON inválido: <carpeta temporal>\data\state.json
+Código de salida: 1
+SHA-256 (16 primeros) antes: 1c4f1f83f95698a5   después: 1c4f1f83f95698a5   -> el archivo no se modificó
+No se enviaron consultas a n8n.

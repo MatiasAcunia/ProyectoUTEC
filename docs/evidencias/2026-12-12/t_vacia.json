@@ -1,0 +1,22 @@
+{
+ "duracion_s": 3.0,
+ "llamadas_al_webhook": 0,
+ "ids_llamados": [],
+ "error_al_iniciar": null,
+ "estado": {
+  "vacia_001": {
+   "id": "vacia_001",
+   "status": "error",
+   "reason": "Consulta vacía.",
+   "recoverable": false,
+   "attempts": 0
+  },
+  "vacia_002": {
+   "id": "vacia_002",
+   "status": "error",
+   "reason": "Consulta vacía.",
+   "recoverable": false,
+   "attempts": 0
+  }
+ }
+}

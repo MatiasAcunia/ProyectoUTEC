@@ -1,0 +1,17 @@
+{
+ "duracion_s": 2.1,
+ "llamadas_al_webhook": 1,
+ "ids_llamados": [
+  "caida_001"
+ ],
+ "error_al_iniciar": null,
+ "estado": {
+  "caida_001": {
+   "id": "caida_001",
+   "status": "error",
+   "reason": "No se pudo leer la respuesta del Webhook: <urlopen error [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión>",
+   "recoverable": true,
+   "attempts": 1
+  }
+ }
+}

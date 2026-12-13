@@ -1,0 +1,20 @@
+{
+ "duracion_s": 4.5,
+ "llamadas_al_webhook": 1,
+ "ids_llamados": [
+  "agota_001"
+ ],
+ "error_al_iniciar": null,
+ "estado": {
+  "agota_001": {
+   "id": "agota_001",
+   "category": "certificaciones",
+   "status": "resolved",
+   "answer": "Para conseguir la constancia digital de participación, los estudiantes deben completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. La constancia es enviada en formato PDF dentro de las dos semanas siguientes a la finalización del curso.",
+   "reason": null,
+   "sources": [
+    "certificaciones"
+   ]
+  }
+ }
+}

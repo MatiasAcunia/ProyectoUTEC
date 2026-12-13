@@ -1,0 +1,20 @@
+{
+ "duracion_s": 14.0,
+ "llamadas_al_webhook": 4,
+ "ids_llamados": [
+  "agota_001",
+  "agota_001",
+  "agota_001",
+  "agota_001"
+ ],
+ "error_al_iniciar": null,
+ "estado": {
+  "agota_001": {
+   "id": "agota_001",
+   "status": "error",
+   "reason": "No se pudo leer la respuesta del Webhook: <urlopen error [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión> (se alcanzó el máximo de 4 intentos)",
+   "recoverable": false,
+   "attempts": 4
+  }
+ }
+}

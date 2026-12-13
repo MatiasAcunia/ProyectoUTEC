@@ -1,0 +1,65 @@
+{
+ "duracion_s": 9.0,
+ "llamadas_al_webhook": 7,
+ "ids_llamados": [
+  "contrato_coherencia",
+  "contrato_duplicadas",
+  "contrato_faltan",
+  "contrato_fuente",
+  "contrato_id",
+  "contrato_json",
+  "contrato_sinfuente"
+ ],
+ "error_al_iniciar": null,
+ "estado": {
+  "contrato_coherencia": {
+   "id": "contrato_coherencia",
+   "status": "error",
+   "reason": "resolved requiere reason null y al menos una fuente. (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  },
+  "contrato_duplicadas": {
+   "id": "contrato_duplicadas",
+   "status": "error",
+   "reason": "Fuentes duplicadas. (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  },
+  "contrato_faltan": {
+   "id": "contrato_faltan",
+   "status": "error",
+   "reason": "La respuesta del Webhook no incluye: category, answer, reason, sources. (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  },
+  "contrato_fuente": {
+   "id": "contrato_fuente",
+   "status": "error",
+   "reason": "Fuente inválida. (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  },
+  "contrato_id": {
+   "id": "contrato_id",
+   "status": "error",
+   "reason": "La respuesta del Webhook no conserva el identificador de la consulta. (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  },
+  "contrato_json": {
+   "id": "contrato_json",
+   "status": "error",
+   "reason": "El Webhook devolvió JSON inválido (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  },
+  "contrato_sinfuente": {
+   "id": "contrato_sinfuente",
+   "status": "error",
+   "reason": "resolved requiere reason null y al menos una fuente. (se alcanzó el máximo de 1 intentos)",
+   "recoverable": false,
+   "attempts": 1
+  }
+ }
+}
