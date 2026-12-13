@@ -26,27 +26,116 @@ No incluyan claves, tokens ni credenciales en este archivo, capturas o logs.
 |---|---|---|---|---|---|---|
 | T-01 | Técnico / entorno | `docker compose exec n8n touch /files/knowledge/prueba.txt` (2026-12-01) | Error de escritura, porque `knowledge` está montado como `:ro` en `compose.yaml` | `touch: /files/knowledge/prueba.txt: Read-only file system` | Salida de terminal, ver [bitácora 2026-12-01](bitacora.md) | n8n puede leer la base de conocimiento pero no modificarla |
 
-Incluyan casos para respuestas `resolved`, derivaciones `needs_review`, fallos técnicos `error`, JSON inválido, persistencia, consultas ya procesadas y recuperación de errores. Añadan los casos públicos y los casos adicionales que requiera la consigna.
+Las demás pruebas (T-02 a T-08, idioma y buffer) se documentan más abajo en orden cronológico. La campaña completa del 12/12/2026 se resume en las secciones siguientes.
+
+## Campaña de pruebas completa — 12/12/2026
+
+### Entorno y método
+
+- Python 3.12.10 y n8n 2.46.5 en Docker (contenedor `healthy`), con el workflow «ProyectoUTEC - Gestión Inteligente de Consultas (con caché)» publicado en `http://127.0.0.1:5678/webhook/consultas` y el modelo `gemini-3.5-flash-lite`.
+- Rama `docs/completar-entrega`, partiendo de `main` en `419f0ec`.
+- **Los resultados esperados se escribieron antes de ejecutar:** [evidencias/2026-12-12/esperados_previos.md](evidencias/2026-12-12/esperados_previos.md).
+- **Aislamiento.** Ninguna prueba tocó `inbox/` ni `data/state.json` del proyecto. Cada escenario corre sobre una carpeta temporal con su propio `inbox/` y `data/state.json`.
+- **Herramienta.** [tests/integracion/driver.py](../tests/integracion/driver.py) ejecuta el `Consumidor` real (el mismo código que `main.py`, con `call_n8n` real). Cuenta las llamadas al webhook, detiene el ciclo cuando no quedan pendientes e imprime el estado final como JSON. Para que las corridas fueran más cortas usa `intervalo_polling = 1`; el resto de los límites quedan en los valores de `config.example.json`.
+- **Contrato incumplido.** [tests/integracion/falso_n8n.py](../tests/integracion/falso_n8n.py) levanta un servidor local que imita al webhook y devuelve respuestas inválidas a propósito.
+- **Evidencias.** Las salidas completas están en [evidencias/2026-12-12/](evidencias/2026-12-12/).
+
+### Cómo reproducir
+
+```powershell
+docker compose up -d --wait                       # n8n healthy y workflow publicado
+python -m unittest discover -s tests              # T-09: 26 pruebas unitarias
+# Escenario: carpeta temporal con inbox/ (copiar inbox/consulta_*.txt) y sin data/state.json
+python tests/integracion/driver.py . <carpeta_temporal> http://127.0.0.1:5678/webhook/consultas --max-seg 240
+# Repetir el mismo comando sobre la misma carpeta = prueba de persistencia (0 llamadas esperadas)
+# n8n inaccesible: usar http://127.0.0.1:5679/webhook/consultas (puerto sin servicio)
+# Contrato incumplido: python tests/integracion/falso_n8n.py  (en otra terminal) y usar http://127.0.0.1:5699/
+# Estado corrupto: config.json temporal que apunte a un state.json con JSON truncado y ejecutar python main.py --config <ruta>
+```
+
+### Casos públicos (P-01 a P-12) y casos propios (P-13 a P-17)
+
+Corrida desde un estado vacío: 12 consultas públicas, 12 llamadas al webhook, 27,5 s en total y ningún error ([s1_publicas.json](evidencias/2026-12-12/s1_publicas.json)). Después, en la misma carpeta, se agregaron 5 consultas propias: 5 llamadas, solo a las nuevas ([s3_propios.json](evidencias/2026-12-12/s3_propios.json)).
+
+| ID | Consulta | Esperado (previo) | Observado (status · category · sources) | Contraste con la base / conclusión |
+|---|---|---|---|---|
+| P-01 | consulta_001: ¿Necesito saber programar…? | resolved | resolved · cursos · [cursos] | «No requiere conocimientos previos». Correcto |
+| P-02 | consulta_002: días y hora en marzo de 2027 | resolved | resolved · calendario · [calendario] | Martes y jueves de 19:00 a 21:00 (hora de Uruguay). Correcto |
+| P-03 | consulta_003: datos para la inscripción | resolved | resolved · inscripciones · [inscripciones] | 16 años, correo y datos del formulario. Correcto |
+| P-04 | consulta_004: ¿tiene costo? | resolved | resolved · cursos · [cursos] | «Es gratuito». Correcto |
+| P-05 | consulta_005: constancia digital | resolved | resolved · certificaciones · [certificaciones] | 80 % de las actividades más el proyecto final; PDF en 2 semanas. Correcto |
+| P-06 | consulta_006: contacto administrativo | resolved | resolved · institucion · [institucion] | Correo `consultas@centrohorizonte.example`. Correcto |
+| P-07 | consulta_007: experiencia + horario | resolved | resolved · calendario · [inscripciones, calendario] | Sin experiencia previa; martes y jueves de 19 a 21. Las dos partes están respaldadas. Correcto |
+| P-08 | consulta_008: gratuito + certificado | resolved | resolved · cursos · [cursos, certificaciones] | Gratuito y constancia digital. Correcto |
+| P-09 | consulta_009: 17 años + presencial en enero de 2027 | needs_review | needs_review · calendario · [cursos, calendario] | La parte de la edad tiene respuesta, pero lo presencial en enero no está anunciado, así que se deriva todo. Correcto |
+| P-10 | consulta_010: inscripción + cuotas | needs_review | needs_review · inscripciones · [inscripciones] | «No hay información publicada sobre pagos en cuotas». Correcto |
+| P-11 | consulta_011: presencial en enero de 2027 | needs_review | needs_review · calendario · [cursos, calendario] | Ausencia de información, no negación. Correcto (antes de la mejora era resolved) |
+| P-12 | consulta_012: ¿Cuánto dura el curso? | needs_review | needs_review · cursos · [cursos] | Ambigua: hay tres cursos con distinta duración. Correcto |
+| P-13 | propio_001: fechas de inscripción + ¿certificación internacional? | resolved · [calendario, certificaciones] | resolved · inscripciones · [inscripciones, calendario, certificaciones] | 1 al 20 de febrero de 2027 y «no se ofrece certificación internacional» (negación explícita). Correcto. Agrega la fuente inscripciones, que es pertinente |
+| P-14 | propio_002: ¿qué tiempo va a hacer mañana en Montevideo? | needs_review · fuera_de_alcance · [] | needs_review · fuera_de_alcance · [] | Correcto |
+| P-15 | propio_003: reemitir la constancia con otro nombre | needs_review · certificaciones | needs_review · certificaciones · [certificaciones] | Caso administrativo excepcional, que la base reserva a atención humana. Correcto |
+| P-16 | propio_004 (francés): Comment puis-je contacter le service administratif… ? | resolved · institucion | resolved · institucion · [institucion] | El contenido es correcto, pero **la respuesta vino en español**. Se registra como limitación |
+| P-17 | propio_005: ¿la constancia equivale a un título universitario? | resolved · certificaciones | resolved · certificaciones · [certificaciones] | «No equivale a un título universitario» (negación explícita). Correcto |
+
+**Resultado:** 17 de 17 estados y categorías coinciden con lo esperado. Las fuentes citadas son pertinentes en todos los casos. La única observación de calidad es el idioma de la respuesta en P-16.
+
+## Comprobaciones técnicas (12/12/2026)
+
+| ID | Condición | Esperado (previo) | Observado | Evidencia | Conclusión |
+|---|---|---|---|---|---|
+| T-09 | Pruebas unitarias | Todas OK | `Ran 26 tests … OK` | `python -m unittest discover -s tests` | Cubren con mocks timeout, HTTP 404/500, JSON inválido, buffer, interrupción y lock |
+| T-10 | Persistencia: segunda ejecución con el mismo inbox | 0 llamadas; ningún resultado cambia | 0 llamadas al webhook; estado intacto | [s2_persistencia.json](evidencias/2026-12-12/s2_persistencia.json) | Las consultas resolved y needs_review no se reenvían |
+| T-11 | Consultas nuevas con ids nuevos | Solo se procesan las nuevas | 5 llamadas, solo a `propio_001`–`propio_005` | [s3_propios.json](evidencias/2026-12-12/s3_propios.json) | Correcto |
+| T-12 | Consulta vacía (archivo vacío y solo espacios) | `error` no recuperable, sin llamar a n8n | 0 llamadas; `status: error`, `reason: "Consulta vacía."`, `recoverable: false` | [t_vacia.json](evidencias/2026-12-12/t_vacia.json) | Correcto |
+| T-13 | n8n inaccesible (puerto sin servicio) y luego recuperación | 1.º `error` recuperable con motivo legible; al volver n8n, se reintenta y resuelve | 1.º `error`, `recoverable: true`, `attempts: 1`, «No se pudo leer la respuesta del Webhook… WinError 10061». 2.º con la URL correcta: `resolved · institucion` | [t_caida_1.json](evidencias/2026-12-12/t_caida_1.json), [t_caida_2.json](evidencias/2026-12-12/t_caida_2.json) | Fallo visible y recuperación sin intervención manual |
+| T-14 | n8n inaccesible de forma persistente (límite de reintentos) | Hasta 4 intentos y después no recuperable; la siguiente ejecución no la reenvía; `reintentar_errores` la rehabilita | 4 llamadas → `attempts: 4`, `recoverable: false`. Nueva ejecución: 0 llamadas. Con `reintentar_errores` y n8n disponible: `resolved` | [t_agota.json](evidencias/2026-12-12/t_agota.json), [t_agota_2.json](evidencias/2026-12-12/t_agota_2.json), [t_agota_3.json](evidencias/2026-12-12/t_agota_3.json) | No hay reintentos infinitos. Correcto |
+| T-15 | Respuestas que incumplen el contrato (servidor falso, `max_intentos = 1`) | Cada caso queda en `error` con un motivo específico y no se guarda como válido | JSON inválido → «El Webhook devolvió JSON inválido». `id` distinto → «no conserva el identificador». Campos faltantes → «no incluye: category, answer, reason, sources». `resolved` con reason → «resolved requiere reason null…». Fuente inventada → «Fuente inválida». Fuentes duplicadas → «Fuentes duplicadas». `resolved` sin fuentes → «…al menos una fuente» | [t_contrato.json](evidencias/2026-12-12/t_contrato.json) | La validación del contrato detecta los 7 incumplimientos |
+| T-16 | `state.json` corrupto (JSON truncado), con el CLI real | Error visible; el archivo no se sobrescribe; no se procesa nada | `Error: El archivo de estado contiene JSON inválido…`, código de salida 1, mismo SHA-256 antes y después | [t_corrupto.txt](evidencias/2026-12-12/t_corrupto.txt) | Correcto |
 
 ## Excepciones y programación defensiva
 
 | Condición de error o entrada límite | Comportamiento esperado | Comportamiento observado | ¿Fallo visible y seguro? | Evidencia/acción |
 |---|---|---|---|---|
-| | | | | |
+| Consulta vacía o solo espacios | No se envía; error no recuperable | Igual a lo esperado | Sí | T-12 |
+| Consulta en español rechazada por `langdetect` | Debe procesarse | Antes: `error: Idioma inválido`. Después de quitar `langdetect`: `resolved` | Sí; se corrigió la causa | Sección del 08/12 |
+| n8n apagado o inaccesible | Error recuperable y reintento posterior | Igual a lo esperado; se recupera cuando n8n vuelve | Sí | T-13 |
+| Fallo persistente | Máximo 4 intentos y después no recuperable | Igual a lo esperado | Sí | T-14 |
+| HTTP 500 del workflow | Error recuperable | 08/12: 5 consultas con HTTP 500 se reintentaron con éxito en la ejecución siguiente | Sí | Bitácora 08/12 |
+| Webhook no publicado (HTTP 404) | Error recuperable con motivo | Solicitud rechazada con HTTP 404 hasta publicar el workflow | Sí; se publicó el workflow | Bitácora 04/12 y 08/12 |
+| JSON inválido o contrato incumplido | Error con motivo; la respuesta no se guarda como válida | Igual a lo esperado, en 7 variantes | Sí | T-15 |
+| `state.json` corrupto | Error visible, archivo preservado | Igual a lo esperado | Sí | T-16 |
+| Dos ejecuciones simultáneas | La segunda no arranca (lock) | Cubierto por las pruebas unitarias | Sí | T-09 |
+| Interrupción (Ctrl+C) | Se termina la consulta en curso y `processing` se retoma después | Cubierto por las pruebas unitarias; no se probó con un Ctrl+C real en consola | Parcial | T-09 |
 
 ## Comparación de una mejora
 
-- Problema observado y evidencia:
-- Cambio evaluado:
-- Conjunto de casos ejecutado antes/después:
-- Resultados y regresiones:
-- Conclusión:
+- **Problema observado y evidencia.** El 08/12, con el prompt original, `consulta_011` («¿Habrá cursos presenciales durante enero de 2027?») quedó `resolved` con la respuesta «No se dispone de información publicada sobre cursos en modalidad presencial…». Según la especificación, «no hay información publicada» no permite responder sobre una disponibilidad futura y la consulta debe derivarse. La línea de base está en [evidencias/linea_base_antes_regla_clave.json](evidencias/linea_base_antes_regla_clave.json), copia de `data/state_backup.json`.
+- **Cambio evaluado.** Se agregó al inicio del prompt de la Basic LLM Chain el bloque «REGLA CLAVE»: informar que no hay datos no es resolver; la ausencia de información no implica una negación; solo una negación explícita permite afirmar que algo no existe.
+- **Conjunto de casos ejecutado antes y después.** Las 12 consultas públicas completas, desde un estado vacío. Después del cambio se ejecutaron el 08/12 (bitácora), dos veces el 09/12 (`logs/procesamiento.log`) y otra vez el 12/12 ([s1_publicas.json](evidencias/2026-12-12/s1_publicas.json)).
+
+| Consulta | Esperado | Antes (línea de base) | Después (12/12) |
+|---|---|---|---|
+| 001–008 | resolved | resolved (8/8) | resolved (8/8) |
+| 009 | needs_review | needs_review | needs_review |
+| 010 | needs_review | needs_review | needs_review |
+| **011** | **needs_review** | **resolved ✗** | **needs_review ✓** |
+| 012 | needs_review | needs_review | needs_review |
+| **Coincidencia con la política** | | **11/12** | **12/12** |
+
+- **Resultados y regresiones.** Solo cambió `consulta_011`. Las otras 11 mantuvieron su estado, así que no hubo regresiones de estado. Las respuestas `resolved` siguen citando fuentes pertinentes; los textos varían levemente entre corridas, por el no determinismo del modelo, sin cambiar los hechos.
+- **Aclaración.** La bitácora del 08/12 menciona que también `consulta_009` quedaba `resolved` antes del cambio. En el archivo de línea de base conservado, `consulta_009` ya figura como `needs_review`; es posible que el resultado de la 009 haya variado entre corridas. Este registro se basa en el archivo conservado.
+- **Conclusión.** **Se conservó la modificación**: corrige el único caso que incumplía la política y no introduce regresiones.
 
 ## Limitaciones pendientes
 
 | Limitación | Impacto | Riesgo/derivación | Próximo paso y responsable |
 |---|---|---|---|
-| | | | |
+| Consultas en otro idioma se responden en español (P-16) | La persona puede no entender la respuesta | Bajo: el contenido es correcto | Indicar en el prompt que responda en el idioma de la consulta y volver a probar (Juan Camejo, workflow) |
+| Python valida que las fuentes existan, no que respalden el texto | Una respuesta mal fundamentada podría pasar como válida | Medio | Revisión humana por muestreo de las respuestas resolved (equipo) |
+| Respuestas no deterministas | La misma consulta puede redactarse distinto entre corridas | Bajo: los estados fueron estables entre el 09/12 y el 12/12 | Registrar el modelo y la fecha con cada respuesta (equipo) |
+| Causa de los HTTP 500 del 08/12 sin confirmar (hipótesis: cuota de Gemini) | Demoras; consultas en error temporal | Bajo: se reintentan con límite | Revisar *Ejecuciones* en n8n si vuelve a ocurrir (Juan Camejo) |
+| La base completa se envía en cada consulta | Consumo de tokens; no escala a una base grande | Bajo en el prototipo | Fuera del alcance de la consigna (sin RAG) |
+| Ctrl+C real en consola no probado de forma manual | Recuperación de `processing` verificada solo con mocks | Bajo | Probarlo durante el ensayo de la demo (equipo) |
 
 
 ### Pruebas realizadas — 02/12/2026

@@ -4,10 +4,32 @@ Registro de la evolución técnica y organizativa. Añadan hechos y enlaces a ev
 
 ## Acuerdos iniciales
 
-- Integrantes y responsabilidades: Pendiente de completar por el equipo.
-- Canal/servidor de Discord y acuerdos de comunicación: Pendiente de completar por el equipo.
-- Horarios y método para registrar horas reales: Pendiente de acordar.
-- Revisión entre pares y gestión de cambios: Pendiente de acordar.
+- Integrantes y responsabilidades (reparto registrado el 2026-12-02):
+  - Juan Camejo: tarea 3, workflow de n8n.
+  - Carlos Silva: tarea 1, procesador y persistencia.
+  - Matías Acuña: tarea 2, contrato y pruebas.
+- Canal/servidor de Discord y acuerdos de comunicación: sin registro en el repositorio (a completar por el equipo).
+- Horarios y método para registrar horas reales: cada integrante anota sus horas reales en la entrada del día; donde no hay dato, el campo queda vacío.
+- Revisión entre pares y gestión de cambios: cada parte se desarrolla en una rama propia (`tarea-1`, `workflow-n8n`, `feature/python-processing`) y se integra en `main` mediante pull requests en GitHub (#1 a #4).
+
+## Resumen de contribuciones por integrante
+
+Resumen tomado de las entradas de esta bitácora y del historial de Git.
+
+| Integrante | Contribuciones principales | Evidencia |
+|---|---|---|
+| Juan Camejo | Preparación del entorno (Docker, n8n 2.46.5, credencial de Gemini). Workflow de n8n: Webhook, lectura y extracción de la base, Edit Fields, caché en static data y prompt con «REGLA CLAVE». Pruebas T-01 a T-08. Corrección de `langdetect`. Robustez del procesador (estado `processing`, errores recuperables, límites, lock, logs). Campaña de pruebas del 12/12 y documentación final | Entradas 01, 02, 07, 08, 09 y 12/12; commits en `workflow-n8n` y `feature/python-processing` |
+| Carlos Silva | Primera versión integrada de `main.py`, `persistencia.py` y `processor.py` (estado por id, guardado atómico, estado corrupto). Pruebas de integración de punta a punta con `prueba_001` | Entradas 04 y 09/12; PR #1; commit `419f0ec` |
+| Matías Acuña | `validador.py` y su integración en el procesador. Integración inicial de Gemini con Basic LLM Chain y Structured Output Parser. Export del workflow sin credenciales. Consumidor con polling (`consumidor.py`). Revisión y merge de los PR | Entradas 05 y 09/12; PR #2 a #4 |
+
+## Resumen del uso de IA en el desarrollo
+
+| Herramienta | Uso | Cómo se verificó | Descartado o corregido |
+|---|---|---|---|
+| ChatGPT | Expresiones de n8n, diagnóstico de errores, inicialización local, análisis del patrón de polling, documentación | Ejecución en n8n y en la terminal; contraste con la base de conocimiento | Primer intento de caché con Data Table (doble ejecución); detección de idioma con `langdetect` (falso rechazo) |
+| GitHub Copilot | Organización del repositorio; código y pruebas del procesador (04/12) | Pruebas unitarias y revisión del equipo | Dos pruebas con consultas de menos de 15 caracteres se corrigieron el 09/12 |
+| Asistente de IA (Claude) | Robustez del procesador (09/12); campaña de pruebas, scripts `tests/integracion/` y documentación final (12/12) | Pruebas unitarias (26 OK) y corridas reales contra n8n y Gemini con resultados esperados escritos antes | Las afirmaciones de la documentación se limitaron a lo ejecutado; lo no probado figura como limitación |
+| Gemini (AI Studio) | Consulta sobre la identidad del modelo (01/12) | Selector de AI Studio | La autoidentificación del modelo no se aceptó como verificación |
 
 ## Registro de organización inicial
 
@@ -310,7 +332,9 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 - Cambios de organización o responsabilidades:
 - Uso de IA/ayuda externa y verificación: Asistente de IA para implementar; verificado con las pruebas unitarias y una ejecución manual con n8n inaccesible.
 - Próximos pasos: probar una corrida completa con n8n/Gemini reales y un Ctrl+C real.
-- 
+
+#### 2026-12-09 — Entrada de Matías Acuña
+
 - Fase del ciclo: Diseño y construcción.
 - Participantes: Matías Acuña.
 - Trabajo y evidencias: Implementación del patrón Polling mediante
@@ -326,6 +350,8 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 - Uso de IA/ayuda externa y verificación: ChatGPT como apoyo
   para el análisis del patrón Polling y la revisión del código.
 - Próximos pasos: Pruebas unitarias e integración.
+
+#### 2026-12-09 — Entrada de Carlos Silva
 
 - Fase del ciclo: Pruebas de integración.
 - Participantes: Carlos Silva.
@@ -369,17 +395,23 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 
 ### 2026-12-12
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
+- Fase del ciclo: pruebas y entrega.
+- Participantes: Juan Camejo.
+- Discusión y análisis: se revisó la entrega contra la consigna, la rúbrica y la guía de IA responsable. Pendientes detectados: `diseno.md` casi vacío; en `pruebas.md` faltaban la tabla de las 12 consultas con esperados previos, las comprobaciones técnicas y la comparación de la mejora; README y `presentacion/README.md` sin completar. Se decidió dejar el workflow en `n8n/workflow-consultas.json` porque el docente indicó que el nombre `workflow.json` no afecta.
 - Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
+  - Se escribieron los esperados de 17 casos antes de ejecutar ([evidencias/2026-12-12/esperados_previos.md](evidencias/2026-12-12/esperados_previos.md)).
+  - Se ejecutaron contra n8n y Gemini reales las 12 consultas públicas (12/12 según lo esperado) y 5 casos propios (5/5; observación: la respuesta a la consulta en francés vino en español).
+  - Comprobaciones técnicas T-09 a T-16: 26 pruebas unitarias OK; persistencia (0 llamadas al repetir); consulta vacía; n8n inaccesible y recuperación; límite de 4 intentos; 7 variantes de contrato incumplido; estado corrupto. Todas según lo esperado. Ver [pruebas](pruebas.md).
+  - Comparación antes/después de la «REGLA CLAVE»: de 11/12 a 12/12 coincidencias con la política, sin regresiones.
+  - Se agregaron `tests/integracion/driver.py` y `tests/integracion/falso_n8n.py` para reproducir las pruebas sin tocar `inbox/` ni `data/state.json`.
+  - Se completaron `docs/diseno.md` (incluida la sección «Uso responsable de IA»), `docs/pruebas.md`, `README.md` y `presentacion/README.md`, y se agregó la presentación `presentacion/Defensa_ProyectoUTEC.pptx`.
+- Decisiones técnicas, alternativas y justificación: las pruebas se ejecutaron sobre carpetas temporales para no alterar el estado real. Para el contrato incumplido se usó un servidor local falso, en lugar de modificar el workflow, para poder forzar cada tipo de error.
+- Excepciones, errores o programación defensiva analizados: ver T-12 a T-16 en [pruebas](pruebas.md).
 - Discord (enlace o resumen):
-- Horas reales por persona:
-- Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
+- Horas reales por persona: Juan Camejo — (completar).
+- Cambios de organización o responsabilidades: sin cambios.
+- Uso de IA/ayuda externa y verificación: se usó un asistente de IA (Claude) para el análisis de pendientes, los scripts de prueba, la redacción de la documentación y la presentación. Los resultados provienen de ejecuciones reales cuyas salidas se guardaron en `docs/evidencias/2026-12-12/`. El equipo debe revisar la documentación antes de la entrega.
+- Próximos pasos: revisión de la documentación por los tres integrantes; ensayo de la demo (incluido un Ctrl+C real); indicar en el prompt que responda en el idioma de la consulta (opcional); pedir la revisión QA manual.
 
 ### 2026-12-13
 

@@ -1,0 +1,132 @@
+{
+ "duracion_s": 3.0,
+ "llamadas_al_webhook": 0,
+ "ids_llamados": [],
+ "error_al_iniciar": null,
+ "estado": {
+  "consulta_001": {
+   "id": "consulta_001",
+   "category": "cursos",
+   "status": "resolved",
+   "answer": "No, el curso Programación Inicial no requiere conocimientos previos de programación.",
+   "reason": null,
+   "sources": [
+    "cursos"
+   ]
+  },
+  "consulta_002": {
+   "id": "consulta_002",
+   "category": "calendario",
+   "status": "resolved",
+   "answer": "El grupo de Programación Inicial que comienza el 9 de marzo de 2027 se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay.",
+   "reason": null,
+   "sources": [
+    "calendario"
+   ]
+  },
+  "consulta_003": {
+   "id": "consulta_003",
+   "category": "inscripciones",
+   "status": "resolved",
+   "answer": "Para inscribirse se requiere tener al menos 16 años, informar una dirección de correo y completar los datos solicitados en el formulario electrónico disponible durante el período anunciado en el calendario.",
+   "reason": null,
+   "sources": [
+    "inscripciones"
+   ]
+  },
+  "consulta_004": {
+   "id": "consulta_004",
+   "category": "cursos",
+   "status": "resolved",
+   "answer": "Sí, Programación Inicial es gratuito.",
+   "reason": null,
+   "sources": [
+    "cursos"
+   ]
+  },
+  "consulta_005": {
+   "id": "consulta_005",
+   "category": "certificaciones",
+   "status": "resolved",
+   "answer": "Para conseguir la constancia digital de participación, los estudiantes deben completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. La constancia es enviada en formato PDF dentro de las dos semanas siguientes a la finalización del curso.",
+   "reason": null,
+   "sources": [
+    "certificaciones"
+   ]
+  },
+  "consulta_006": {
+   "id": "consulta_006",
+   "category": "institucion",
+   "status": "resolved",
+   "answer": "La atención administrativa del Centro Horizonte se realiza exclusivamente por correo electrónico a consultas@centrohorizonte.example.",
+   "reason": null,
+   "sources": [
+    "institucion"
+   ]
+  },
+  "consulta_007": {
+   "id": "consulta_007",
+   "category": "calendario",
+   "status": "resolved",
+   "answer": "Para Programación Inicial no se solicita experiencia laboral previa. El curso comienza el 9 de marzo de 2027 y se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay.",
+   "reason": null,
+   "sources": [
+    "inscripciones",
+    "calendario"
+   ]
+  },
+  "consulta_008": {
+   "id": "consulta_008",
+   "category": "cursos",
+   "status": "resolved",
+   "answer": "Sí, el curso de Programación Inicial es gratuito. Los estudiantes que completan al menos el 80% de las actividades obligatorias y entregan el proyecto final reciben una constancia digital de participación en formato PDF dentro de las dos semanas siguientes a la finalización del curso.",
+   "reason": null,
+   "sources": [
+    "cursos",
+    "certificaciones"
+   ]
+  },
+  "consulta_009": {
+   "id": "consulta_009",
+   "category": "calendario",
+   "status": "needs_review",
+   "answer": null,
+   "reason": "La consulta pregunta si planean ofrecer cursos presenciales en enero de 2027, y la base de conocimiento indica que no hay horarios confirmados para actividades presenciales ni fechas de inicio anunciadas para enero de 2027.",
+   "sources": [
+    "cursos",
+    "calendario"
+   ]
+  },
+  "consulta_010": {
+   "id": "consulta_010",
+   "category": "inscripciones",
+   "status": "needs_review",
+   "answer": null,
+   "reason": "La base de conocimiento no contiene información sobre pagos en cuotas, lo que impide responder completamente a la consulta.",
+   "sources": [
+    "inscripciones"
+   ]
+  },
+  "consulta_011": {
+   "id": "consulta_011",
+   "category": "calendario",
+   "status": "needs_review",
+   "answer": null,
+   "reason": "La base de conocimiento no tiene información publicada sobre cursos presenciales para enero de 2027.",
+   "sources": [
+    "cursos",
+    "calendario"
+   ]
+  },
+  "consulta_012": {
+   "id": "consulta_012",
+   "category": "cursos",
+   "status": "needs_review",
+   "answer": null,
+   "reason": "La consulta no especifica a qué curso se refiere, por lo que falta información para responder con exactitud.",
+   "sources": [
+    "cursos"
+   ]
+  }
+ }
+}

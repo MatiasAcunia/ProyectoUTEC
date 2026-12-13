@@ -1,0 +1,129 @@
+{
+  "consulta_001": {
+    "id": "consulta_001",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "No es necesario tener conocimientos previos de programación para inscribirse en el curso de Programación Inicial, ya que está diseñado para no requerirlos.",
+    "reason": null,
+    "sources": [
+      "cursos"
+    ]
+  },
+  "consulta_002": {
+    "id": "consulta_002",
+    "category": "calendario",
+    "status": "resolved",
+    "answer": "El curso de Programación Inicial que comienza en marzo de 2027 se dicta los días martes y jueves en el horario de 19:00 a 21:00, hora de Uruguay.",
+    "reason": null,
+    "sources": [
+      "calendario"
+    ]
+  },
+  "consulta_003": {
+    "id": "consulta_003",
+    "category": "inscripciones",
+    "status": "resolved",
+    "answer": "Para completar la inscripción se requiere tener al menos 16 años, informar una dirección de correo electrónico y completar los datos solicitados en el formulario electrónico disponible durante el período anunciado.",
+    "reason": null,
+    "sources": [
+      "inscripciones"
+    ]
+  },
+  "consulta_004": {
+    "id": "consulta_004",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "No, el taller de Programación Inicial es gratuito.",
+    "reason": null,
+    "sources": [
+      "cursos"
+    ]
+  },
+  "consulta_005": {
+    "id": "consulta_005",
+    "category": "certificaciones",
+    "status": "resolved",
+    "answer": "Para obtener la constancia digital de participación, los estudiantes deben completar al menos el 80% de las actividades obligatorias y entregar el proyecto final. El documento se envía en formato PDF dentro de las dos semanas posteriores a la finalización del curso.",
+    "reason": null,
+    "sources": [
+      "certificaciones"
+    ]
+  },
+  "consulta_006": {
+    "id": "consulta_006",
+    "category": "institucion",
+    "status": "resolved",
+    "answer": "La atención administrativa del Centro Horizonte se realiza exclusivamente a través de correo electrónico escribiendo a consultas@centrohorizonte.example. Es importante destacar que la organización no cuenta con una sede de atención al público.",
+    "reason": null,
+    "sources": [
+      "institucion"
+    ]
+  },
+  "consulta_007": {
+    "id": "consulta_007",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "Para el curso de Programación Inicial no se requiere experiencia laboral previa ni conocimientos previos de programación. El horario establecido para el próximo grupo es los martes y jueves de 19:00 a 21:00, hora de Uruguay.",
+    "reason": null,
+    "sources": [
+      "cursos",
+      "inscripciones",
+      "calendario"
+    ]
+  },
+  "consulta_008": {
+    "id": "consulta_008",
+    "category": "cursos",
+    "status": "resolved",
+    "answer": "Sí, el curso de Programación Inicial es gratuito. Al finalizarlo, los estudiantes que completen al menos el 80% de las actividades obligatorias y entreguen el proyecto final reciben una constancia digital de participación, la cual se envía en formato PDF dentro de las dos semanas posteriores a la finalización del curso.",
+    "reason": null,
+    "sources": [
+      "cursos",
+      "certificaciones"
+    ]
+  },
+  "consulta_009": {
+    "id": "consulta_009",
+    "category": "calendario",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "Aunque la base de conocimiento confirma que las personas a partir de 16 años pueden inscribirse, existe información insuficiente para responder sobre los planes para enero de 2027. La documentación explícitamente indica que no hay fechas de inicio anunciadas para enero de 2027 ni información publicada sobre cursos presenciales para el verano, por lo que no es posible confirmar ni negar la oferta solicitada.",
+    "sources": [
+      "institucion",
+      "cursos",
+      "inscripciones",
+      "calendario"
+    ]
+  },
+  "consulta_010": {
+    "id": "consulta_010",
+    "category": "inscripciones",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "Si bien se especifica que las inscripciones se realizan mediante un formulario electrónico, no existe información documentada sobre la posibilidad de realizar pagos en cuotas para las actividades con costo.",
+    "sources": [
+      "inscripciones"
+    ]
+  },
+  "consulta_011": {
+    "id": "consulta_011",
+    "category": "calendario",
+    "status": "resolved",
+    "answer": "No se dispone de información publicada sobre cursos en modalidad presencial para el verano, y no hay horarios confirmados ni fechas de inicio anunciadas para actividades presenciales en enero de 2027.",
+    "reason": null,
+    "sources": [
+      "cursos",
+      "calendario"
+    ]
+  },
+  "consulta_012": {
+    "id": "consulta_012",
+    "category": "cursos",
+    "status": "needs_review",
+    "answer": null,
+    "reason": "La consulta es ambigua ya que no especifica a cuál de los cursos se refiere. La base de conocimiento detalla tres cursos con duraciones distintas: Programación Inicial (ocho semanas), Herramientas Digitales (seis semanas) y Seguridad Digital Cotidiana (cuatro semanas).",
+    "sources": [
+      "cursos"
+    ]
+  }
+}
