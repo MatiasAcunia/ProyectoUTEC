@@ -360,7 +360,7 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 - Decisiones técnicas, alternativas y justificación: Para volver a procesar una consulta se utilizó un identificador nuevo, porque el estado persistente evita repetir consultas con estado `resolved` o `needs_review`. No se modificó el código del procesador.
 - Excepciones, errores o programación defensiva analizados: Se identificó que la espera de 15 segundos por nuevos archivos podía confundirse con una falla cuando no había consultas pendientes. La llamada directa al webhook y la ejecución mediante `main.py` son pruebas separadas; la primera no agrega archivos a `inbox/`.
 - Discord (enlace o resumen):
-- Horas reales por persona:
+- Horas reales por persona: 3 horas: 47 minutos
 - Cambios de organización o responsabilidades:
 - Uso de IA/ayuda externa y verificación: Asistente de IA para orientar el diagnóstico. Resultado contrastado con la salida de terminal y `data/state.json`.
 - Próximos pasos: Continuar las pruebas de integración con consultas nuevas y registrar sus resultados.
@@ -429,17 +429,17 @@ Próximos pasos: revisar en data/state.json el texto de answer, reason y sources
 
 ### 2026-12-14
 
-- Fase del ciclo:
-- Participantes:
-- Discusión y análisis:
-- Trabajo y evidencias:
-- Decisiones técnicas, alternativas y justificación:
-- Excepciones, errores o programación defensiva analizados:
+- Fase del ciclo: revisión de calidad y pruebas exploratorias.
+- Participantes: Carlos Silva.
+- Discusión y análisis: se revisaron la suite Python, casos aislados de estado y contrato, privacidad y adaptación a otra institución. Se distinguieron los fallos reproducidos de los riesgos identificados por lectura del código.
+- Trabajo y evidencias: 26 pruebas unitarias OK; dos hallazgos reproducidos en aislamiento; pruebas de integración con Centro Horizonte y una base ficticia para Academia Arpegio. Resultados y límites en [pruebas](pruebas.md) y mejoras de IA en [diseño](diseno.md#uso-responsable-de-ia).
+- Decisiones técnicas, alternativas y justificación: no se modificó el código de la aplicación; se registraron los hallazgos y posibles correcciones para revisión del equipo.
+- Excepciones, errores o programación defensiva analizados: estado JSON con estructura inválida y combinación `fuera_de_alcance`/`resolved`; riesgos de reenvío tras interrupción y doble Ctrl+C pendientes de reproducir.
 - Discord (enlace o resumen):
-- Horas reales por persona:
-- Cambios de organización o responsabilidades:
-- Uso de IA/ayuda externa y verificación:
-- Próximos pasos:
+- Horas reales por persona: 3 horas y 28 minutos.
+- Cambios de organización o responsabilidades: ninguno.
+- Uso de IA/ayuda externa y verificación: Se utilizó Codex para revisar estáticamente el código, ejecutar las pruebas unitarias y las comprobaciones aisladas, y redactar el informe. Los hallazgos reproducidos se contrastaron con las salidas de las pruebas; la integración, con las respuestas observadas de n8n/Gemini. Los riesgos no reproducidos se identificaron mediante lectura del código y quedaron pendientes de verificación.
+- Próximos pasos: revisión del equipo; decidir si se implementan las validaciones propuestas y probar un Ctrl+C real.
 
 ### 2026-12-15
 

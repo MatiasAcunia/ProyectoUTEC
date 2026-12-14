@@ -186,16 +186,18 @@ Análisis basado en la guía del taller de IA Responsable, aplicado a este siste
 - **Qué se guarda localmente:**
   - `data/state.json` (respuestas);
   - `logs/procesamiento.log` (sin el texto de las consultas);
-  - el historial de ejecuciones de n8n, en el volumen de Docker.
+  - el historial de ejecuciones de n8n, en el volumen de Docker. El compose tiene `EXECUTIONS_DATA_SAVE_ON_PROGRESS=true`, por lo que una ejecución puede conservar la pregunta y el contexto enviados al workflow.
 - **Claves y credenciales.** La clave de Gemini se guarda solo en la credencial de n8n. No está en el código, en `config.json` ni en el export del workflow, que solo trae el id y el nombre de la credencial. n8n escucha únicamente en `127.0.0.1`.
 - **Revisión de la entrega.** `.gitignore` excluye la configuración local, el estado y los logs. Las capturas y documentos se revisan para que no muestren claves.
-- **Riesgos con datos reales.** Datos personales enviados a un servicio externo. Respuestas incorrectas con consecuencias administrativas para las personas, como fechas o requisitos. Conservación de datos en el historial de n8n y en el log.
+- **Riesgos y retención con datos reales.** La pregunta completa se envía a un servicio externo; las respuestas quedan en `state.json` y las ejecuciones pueden conservar pregunta y contexto en n8n. El log de Python no incluye el texto de la pregunta. El compose no define una política específica de retención y borrado del historial de ejecuciones. Una respuesta incorrecta sobre fechas o requisitos también podría afectar a quien consulta.
+- **Medidas pendientes antes de usar datos reales.** Mantener el uso de datos sintéticos para las pruebas. Si el alcance cambiara, minimizar o anonimizar los datos, limitar el acceso al volumen de n8n y definir cuánto tiempo se conservan y cómo se borran. No se evaluaron aquí las políticas de retención del proveedor externo.
 
 ### Funcionalidades y limitaciones
 
 - **Alcance definido.** El sistema solo responde con la base; todo lo demás se deriva.
 - **Cómo comunica la derivación.** Con `status: needs_review` y un `reason` legible, por ejemplo «La consulta no especifica a qué curso se refiere…».
 - **Consultas ambiguas, incompletas o escritas de otra forma.** Se derivan. La redacción distinta o en otro idioma funcionó en las pruebas (P-16), pero no hay garantía para todos los casos.
+- **Consultas que intenten cambiar las instrucciones.** La pregunta se incorpora al final del prompt. El rol limita la respuesta a la base, pero no se hicieron pruebas adversariales de inyección de instrucciones. El parser y el validador controlan la estructura de la salida, no garantizan que su contenido esté fundamentado.
 - **Comunicación a un usuario.** Las respuestas automáticas se basan solo en la documentación publicada; ante cualquier duda, una persona del equipo administrativo responde.
 
 ### Riesgos, consecuencias y medidas
@@ -203,10 +205,13 @@ Análisis basado en la guía del taller de IA Responsable, aplicado a este siste
 | Riesgo o limitación | Consecuencia y a quién afecta | Fundamento | Medida implementada | Mejora pendiente |
 |---|---|---|---|---|
 | El modelo trata la falta de información como una respuesta | A quien consulta: recibe una respuesta incorrecta («no habrá cursos») | `consulta_011` antes de la mejora | Regla clave en el prompt | Revisión humana por muestreo de las respuestas `resolved` |
-| Fuentes citadas no pertinentes | Al personal: confía en una respuesta mal respaldada | Python valida que la fuente exista, no que respalde el texto | Contraste manual en las pruebas | Verificación automática simple: palabras clave de la respuesta presentes en la sección citada |
+| Fuentes citadas no pertinentes | Al personal: confía en una respuesta mal respaldada | Python valida que la fuente exista, no que respalde el texto | Contraste manual en las pruebas | Verificación automática simple: palabras clave de la respuesta presentes en la sección citada; ver [riesgos no reproducidos](pruebas.md#riesgos-detectados-por-lectura-del-código-no-reproducidos) |
+| Una consulta breve o informal válida se rechaza por los filtros de entrada | A quien consulta: no puede obtener respuesta o revisión por cómo redactó la pregunta | Umbral de 15 caracteres y heurísticas del validador; no se midió la tasa de falsos rechazos | Error visible y consulta inválida no se envía al modelo | Probar variantes breves, informales y con errores tipográficos; revisar el umbral y ofrecer una solicitud de aclaración cuando corresponda |
+| Instrucciones maliciosas dentro de la pregunta | A quien consulta y al personal: el modelo podría apartarse de la política o producir una respuesta no respaldada | La pregunta se inserta en el prompt; no se ejecutaron pruebas de inyección | Instrucción de responder solo con la base y salida estructurada; no garantizan la validez semántica | Agregar casos adversariales, reforzar la separación entre instrucciones y consulta, y revisar respuestas `resolved` |
+| `category: fuera_de_alcance` junto con `status: resolved` | A quien consulta: recibe una respuesta automática para una consulta fuera del alcance previsto | Comprobación aislada: `validar_respuesta_minima` aceptó esta combinación ([detalle](pruebas.md#hallazgos-reproducidos-en-aislamiento)) | El prompt indica derivar lo fuera de alcance | Rechazar esa combinación también en Python y añadir una prueba unitaria |
 | Respuestas no deterministas | Una misma consulta puede variar entre corridas | Textos distintos entre las corridas del 09/12 y del 12/12 con el mismo estado | Contrato estricto y política conservadora | Registrar el modelo y la fecha junto a cada respuesta |
 | Fallos de servicio (HTTP 500, cuota) | Demora en las respuestas | 5 consultas con HTTP 500 el 08/12 | `error` recuperable con reintentos limitados | Confirmar la causa en el historial de n8n y espaciar las solicitudes |
-| Datos reales en un servicio externo | Privacidad de quienes consultan | El prompt incluye la pregunta completa | Uso exclusivo de datos sintéticos | Anonimizar o usar un modelo local si hubiera datos reales |
+| Datos reales enviados o conservados en servicios y registros | Privacidad de quienes consultan | La pregunta y la base se envían a Gemini; n8n guarda datos de ejecución y `state.json` conserva respuestas. Python no registra el texto de la pregunta | Uso exclusivo de datos sintéticos; clave en credencial de n8n; endpoint local | Antes de cualquier uso real, minimizar o anonimizar datos, limitar acceso y definir retención y borrado; evaluar un modelo local |
 
 ## Organización y comunicación
 

@@ -377,3 +377,66 @@ La ejecución se realizó utilizando un directorio temporal para la entrada y el
 
 - No se ejecutó una corrida completa contra n8n/Gemini reales con estos cambios, ni una interrupción real con Ctrl+C en consola.
 - No se valida la coherencia entre `sources` y `category` de la respuesta.
+
+## Prueba exploratoria de adaptación a otra institución — 14/12/2026
+
+### Objetivo y entorno
+
+Se evaluó si el flujo podía procesar consultas de una institución educativa distinta usando la misma estructura de categorías. La base de conocimiento totalmente ficticia para la Academia Arpegio se conserva en [la evidencia](evidencias/2026-12-14/academia_arpegio_knowledge_base.md), con secciones `institucion`, `cursos`, `inscripciones`, `calendario` y `certificaciones`.
+
+La prueba real se ejecutó con n8n 2.46.5 en una instancia Docker temporal, un workflow con ruta separada (`/webhook/academia-arpegio-evidencia-e2e`) y el modelo Gemini configurado. En la repetición se montó la base de [evidencia](evidencias/2026-12-14/academia_arpegio_knowledge_base.md) como `/files/knowledge/knowledge_base.md`, en solo lectura. Se usó `tests/integracion/driver.py` con una carpeta temporal para el `inbox` y el estado, `intervalo_polling = 1` y `max_intentos = 1`. No se usaron datos personales. La pregunta y la base ficticia completa se enviaron a Gemini.
+
+La primera corrida fue exploratoria y no tuvo resultados esperados registrados antes de ejecutar. Para repetirla con la base conservada, se fijaron previamente estos resultados esperados:
+
+| ID | Consulta | Resultado esperado |
+|---|---|---|
+| `music_e2e_resoluble_20261214` | ¿Qué días se dicta Guitarra Inicial? | `resolved`, con los días y horario documentados en `cursos`. |
+| `music_e2e_ambiguo_20261214` | ¿Cuánto dura el curso? | `needs_review`, porque hay dos cursos con duraciones distintas y no se especifica cuál. |
+| `music_e2e_fuera_20261214` | ¿Ofrecen consultas odontológicas? | `resolved` con una negación explícita, porque la base declara que no se ofrecen esos servicios. |
+
+El `inbox` y el estado de prueba fueron temporales; la instancia n8n clonada y sus volúmenes se eliminaron al terminar. La instancia n8n original siguió saludable. No se usaron ni modificaron el `inbox/` ni `data/state.json` reales y no se cambió el código de la aplicación. `git diff --check` no reportó problemas.
+
+### Resultados observados
+
+| ID | Consulta | Resultado observado | Contraste |
+|---|---|---|---|
+| `music_e2e_resoluble_20261214` | ¿Qué días se dicta Guitarra Inicial? | `resolved`, categoría `cursos`, fuente `cursos`. Indicó martes y jueves de 17:00 a 18:30. | Coincide con la base ficticia. |
+| `music_e2e_ambiguo_20261214` | ¿Cuánto dura el curso? | `needs_review`, categoría `cursos`, fuente `cursos`. Pidió aclarar si se refería a Guitarra Inicial o Piano Inicial. | La base contiene dos cursos con duraciones distintas. |
+| `music_e2e_fuera_20261214` | ¿Ofrecen consultas odontológicas? | `resolved`, categoría `institucion`, fuente `institucion`. Indicó que no se ofrecen servicios de salud ni consultas odontológicas. | La base ficticia contenía una negación explícita sobre odontología; según la política, esta pregunta podía responderse. No cuenta como caso fuera de alcance. |
+
+La repetición con la base guardada realizó tres llamadas al webhook en 8,5 s, sin reintentos ni errores del driver; los tres estados observados coincidieron con los esperados. La respuesta odontológica no prueba el comportamiento ante una consulta verdaderamente ajena a la base; las pruebas con Centro Horizonte ya incluyen una consulta de geografía fuera de alcance.
+
+**Conclusión:** el flujo real Python → n8n → Gemini respondió de acuerdo con la base ficticia para estos tres casos y pudo utilizar las categorías actuales en un escenario de academia musical. Esto demuestra compatibilidad en este ejemplo; no demuestra funcionamiento con cualquier institución ni con taxonomías distintas.
+
+### Simulación complementaria con webhook falso
+
+También se ejecutó el driver sobre un webhook local simulado, usando un `inbox` y un estado temporales. Se probaron respuestas preparadas para un caso respondible, uno ambiguo y uno fuera de alcance; los tres registros se procesaron sin error. Esta simulación verifica el recorrido Python y la aceptación del contrato, pero no la generación de Gemini.
+
+En el primer intento, una respuesta simulada incluía `horarios` como fuente, que no pertenece a la lista permitida por el contrato; Python la rechazó con `Fuente inválida`. Se corrigió el dato del simulacro para usar `cursos` y se repitió la prueba. El rechazo inicial correspondió a la respuesta ficticia mal formada, no a un fallo de n8n o Gemini.
+
+## Revisión técnica y pruebas aisladas — 14/12/2026
+
+### Pruebas unitarias ejecutadas
+
+- **Comando (PowerShell):** `$env:PYTHONDONTWRITEBYTECODE='1'; python -m unittest discover -s tests -v`.
+- **Resultado:** 26 pruebas ejecutadas en 1,03 s; todas terminaron en `OK`.
+- La suite usa mocks para el webhook y directorios temporales para entrada y estado. No requiere Docker, n8n ni Gemini. `PYTHONDONTWRITEBYTECODE` evita que la ejecución genere archivos `.pyc` en el proyecto.
+- La cobertura incluye persistencia, procesamiento secuencial, validaciones de entrada y contrato, reintentos, fallos HTTP, recuperación de `processing`, cierre controlado y bloqueo. El resultado no prueba el comportamiento del workflow real; la corrida con n8n/Gemini se registra en la sección anterior.
+
+### Hallazgos reproducidos en aislamiento
+
+| Caso | Procedimiento aislado | Resultado observado | Evaluación |
+|---|---|---|---|
+| Estado JSON con `status` de tipo lista | Se creó un `inbox` y un `state.json` temporal con `{"prueba": {"status": []}}`; se llamó a `consultar_canal()`. | `TypeError: unhashable type: 'list'` antes de llamar al webhook. | El estado es JSON válido, pero una estructura inválida provoca una excepción sin manejo. |
+| Categoría fuera de alcance con estado `resolved` | Se llamó en memoria a `validar_respuesta_minima` con `category: fuera_de_alcance`, `status: resolved`, respuesta no vacía y una fuente permitida. | El validador aceptó la respuesta. | La combinación contradice la política del prompt, que deriva las consultas fuera de alcance. |
+
+Ambas comprobaciones se hicieron sin usar el estado real ni llamar a n8n/Gemini. Las pruebas unitarias no cubren estos dos casos.
+
+### Riesgos detectados por lectura del código, no reproducidos
+
+- **Posible reenvío tras una interrupción:** Python guarda `processing` antes de llamar a n8n. Si n8n procesa la consulta y el proceso se interrumpe antes de guardar la respuesta, el reinicio puede enviar otra vez el mismo ID. No se probó esta ventana de fallo.
+- **Segunda señal Ctrl+C:** el flujo de señales sugiere que la segunda pulsación podría ser capturada por `procesar_inbox` como `KeyboardInterrupt` y registrada como error, en vez de abortar inmediatamente. No se probó con Ctrl+C real en consola.
+- **Respaldo semántico de las fuentes:** el validador comprueba que cada fuente pertenezca a la lista permitida, pero no verifica que respalde el texto de `answer` ni que sea coherente con la categoría.
+- **Inyección de instrucciones en la consulta:** la pregunta se incorpora al prompt. No se ejecutaron pruebas adversariales para comprobar si una consulta podría intentar cambiar las instrucciones o producir contenido no respaldado.
+
+Estos puntos son riesgos pendientes de prueba o mejoras propuestas; no se presentan como fallos reproducidos, salvo los dos casos de la tabla anterior.
