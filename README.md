@@ -133,5 +133,5 @@ Más detalle en [docs/pruebas.md](docs/pruebas.md#limitaciones-pendientes) y en 
 - [Diseño y decisiones](docs/diseno.md)
 - [Bitácora](docs/bitacora.md)
 - [Pruebas](docs/pruebas.md)
-- [Presentación y demo](presentacion/README.md)
+- [Presentación y demo](presentacion/README.md) https://www.canva.com/design/DAHdqBNIaOI/X4KQwvc5lBFXIBP0HTLU1A/edit
 - [Guía de inicio](guia_de_inicio.md) · [Especificación técnica](especificacion_tecnica.md) · [Criterios de evaluación](criterios_evaluacion.md)
